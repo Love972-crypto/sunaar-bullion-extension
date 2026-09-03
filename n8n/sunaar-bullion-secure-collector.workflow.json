@@ -1,0 +1,1402 @@
+{
+  "name": "Sunaar Bullion - Minimal Secure Vendor Collector v10",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sunaar-bullion-auth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1480,
+        -260
+      ],
+      "id": "7c7189af-a780-43d4-a7a6-dad0a774a211",
+      "name": "Auth Webhook",
+      "webhookId": "3db1dc4c-9c09-4db9-b48e-5171805e6b3c"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g",
+          "mode": "id",
+          "cachedResultName": "Arihant Goldybike Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Vendors",
+          "mode": "name",
+          "cachedResultName": "Vendors",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1260,
+        -260
+      ],
+      "id": "06a0954a-48a2-42f5-b252-0cceab518e61",
+      "name": "Read Vendors",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g",
+          "mode": "id",
+          "cachedResultName": "Arihant Goldybike Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "_Device_Bindings",
+          "mode": "name",
+          "cachedResultName": "_Device_Bindings",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1040,
+        -260
+      ],
+      "id": "25c614d9-c755-45cb-91a8-52e2d20478a4",
+      "name": "Read Device Bindings For Pairing",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g",
+          "mode": "id",
+          "cachedResultName": "Arihant Goldybike Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Live_Rates",
+          "mode": "name",
+          "cachedResultName": "Live_Rates",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -820,
+        -260
+      ],
+      "id": "2edfa67e-f72c-468f-a29b-f28b34c89438",
+      "name": "Read Live Rates For Products",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "action": "generate",
+        "dataPropertyName": "pairingToken",
+        "encodingType": "base64",
+        "stringLength": 43
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        -600,
+        -260
+      ],
+      "id": "3521866f-b42b-4f25-81ea-2c94b31415f3",
+      "name": "Generate Pairing Token",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const request = $('Auth Webhook').first().json;\nconst body = request.body ?? request;\nconst headers = request.headers ?? {};\nconst vendors = $('Read Vendors').all().map((item) => item.json ?? {});\nconst bindings = $('Read Device Bindings For Pairing').all().map((item) => item.json ?? {});\nconst liveRates = $('Read Live Rates For Products').all().map((item) => item.json ?? {});\nconst SHA256_K = new Uint32Array([\n  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,\n  0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,\n  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,\n  0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,\n  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,\n  0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,\n  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,\n  0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,\n  0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,\n  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3,\n  0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,\n  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5,\n  0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,\n  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,\n  0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,\n]);\n\nfunction utf8Bytes(value) {\n  const input = String(value);\n  const output = [];\n  for (let index = 0; index < input.length; index += 1) {\n    let codePoint = input.charCodeAt(index);\n    if (codePoint >= 0xd800 && codePoint <= 0xdbff) {\n      const next = input.charCodeAt(index + 1);\n      if (next >= 0xdc00 && next <= 0xdfff) {\n        codePoint = 0x10000 + ((codePoint - 0xd800) << 10) + (next - 0xdc00);\n        index += 1;\n      } else {\n        codePoint = 0xfffd;\n      }\n    } else if (codePoint >= 0xdc00 && codePoint <= 0xdfff) {\n      codePoint = 0xfffd;\n    }\n\n    if (codePoint <= 0x7f) {\n      output.push(codePoint);\n    } else if (codePoint <= 0x7ff) {\n      output.push(0xc0 | (codePoint >>> 6), 0x80 | (codePoint & 0x3f));\n    } else if (codePoint <= 0xffff) {\n      output.push(\n        0xe0 | (codePoint >>> 12),\n        0x80 | ((codePoint >>> 6) & 0x3f),\n        0x80 | (codePoint & 0x3f),\n      );\n    } else {\n      output.push(\n        0xf0 | (codePoint >>> 18),\n        0x80 | ((codePoint >>> 12) & 0x3f),\n        0x80 | ((codePoint >>> 6) & 0x3f),\n        0x80 | (codePoint & 0x3f),\n      );\n    }\n  }\n  return Uint8Array.from(output);\n}\n\nfunction rotateRight32(value, count) {\n  return (value >>> count) | (value << (32 - count));\n}\n\nfunction sha256Bytes(value) {\n  const message = utf8Bytes(value);\n  const paddedLength = Math.ceil((message.length + 9) / 64) * 64;\n  const padded = new Uint8Array(paddedLength);\n  padded.set(message);\n  padded[message.length] = 0x80;\n\n  let bitLength = BigInt(message.length) * 8n;\n  for (let index = paddedLength - 1; index >= paddedLength - 8; index -= 1) {\n    padded[index] = Number(bitLength & 0xffn);\n    bitLength >>= 8n;\n  }\n\n  let h0 = 0x6a09e667;\n  let h1 = 0xbb67ae85;\n  let h2 = 0x3c6ef372;\n  let h3 = 0xa54ff53a;\n  let h4 = 0x510e527f;\n  let h5 = 0x9b05688c;\n  let h6 = 0x1f83d9ab;\n  let h7 = 0x5be0cd19;\n  const words = new Uint32Array(64);\n\n  for (let offset = 0; offset < padded.length; offset += 64) {\n    for (let index = 0; index < 16; index += 1) {\n      const position = offset + index * 4;\n      words[index] = (\n        (padded[position] << 24) |\n        (padded[position + 1] << 16) |\n        (padded[position + 2] << 8) |\n        padded[position + 3]\n      ) >>> 0;\n    }\n    for (let index = 16; index < 64; index += 1) {\n      const before15 = words[index - 15];\n      const before2 = words[index - 2];\n      const sigma0 = rotateRight32(before15, 7) ^ rotateRight32(before15, 18) ^ (before15 >>> 3);\n      const sigma1 = rotateRight32(before2, 17) ^ rotateRight32(before2, 19) ^ (before2 >>> 10);\n      words[index] = (words[index - 16] + sigma0 + words[index - 7] + sigma1) >>> 0;\n    }\n\n    let a = h0;\n    let b = h1;\n    let c = h2;\n    let d = h3;\n    let e = h4;\n    let f = h5;\n    let g = h6;\n    let h = h7;\n\n    for (let index = 0; index < 64; index += 1) {\n      const sum1 = rotateRight32(e, 6) ^ rotateRight32(e, 11) ^ rotateRight32(e, 25);\n      const choice = (e & f) ^ (~e & g);\n      const temporary1 = (h + sum1 + choice + SHA256_K[index] + words[index]) >>> 0;\n      const sum0 = rotateRight32(a, 2) ^ rotateRight32(a, 13) ^ rotateRight32(a, 22);\n      const majority = (a & b) ^ (a & c) ^ (b & c);\n      const temporary2 = (sum0 + majority) >>> 0;\n      h = g;\n      g = f;\n      f = e;\n      e = (d + temporary1) >>> 0;\n      d = c;\n      c = b;\n      b = a;\n      a = (temporary1 + temporary2) >>> 0;\n    }\n\n    h0 = (h0 + a) >>> 0;\n    h1 = (h1 + b) >>> 0;\n    h2 = (h2 + c) >>> 0;\n    h3 = (h3 + d) >>> 0;\n    h4 = (h4 + e) >>> 0;\n    h5 = (h5 + f) >>> 0;\n    h6 = (h6 + g) >>> 0;\n    h7 = (h7 + h) >>> 0;\n  }\n\n  const digest = new Uint8Array(32);\n  const state = [h0, h1, h2, h3, h4, h5, h6, h7];\n  for (let index = 0; index < state.length; index += 1) {\n    const value32 = state[index];\n    digest[index * 4] = value32 >>> 24;\n    digest[index * 4 + 1] = value32 >>> 16;\n    digest[index * 4 + 2] = value32 >>> 8;\n    digest[index * 4 + 3] = value32;\n  }\n  return digest;\n}\n\nconst BASE64URL_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';\n\nfunction bytesToBase64url(bytes) {\n  let output = '';\n  for (let index = 0; index < bytes.length; index += 3) {\n    const remaining = bytes.length - index;\n    const block = (bytes[index] << 16) |\n      ((remaining > 1 ? bytes[index + 1] : 0) << 8) |\n      (remaining > 2 ? bytes[index + 2] : 0);\n    output += BASE64URL_ALPHABET[(block >>> 18) & 63];\n    output += BASE64URL_ALPHABET[(block >>> 12) & 63];\n    if (remaining > 1) output += BASE64URL_ALPHABET[(block >>> 6) & 63];\n    if (remaining > 2) output += BASE64URL_ALPHABET[block & 63];\n  }\n  return output;\n}\n\nfunction base64urlToBytes(value) {\n  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]*$/.test(value) || value.length % 4 === 1) {\n    throw new Error('Invalid base64url');\n  }\n  const output = [];\n  let accumulator = 0;\n  let bits = 0;\n  for (const character of value) {\n    const digit = BASE64URL_ALPHABET.indexOf(character);\n    accumulator = accumulator * 64 + digit;\n    bits += 6;\n    while (bits >= 8) {\n      bits -= 8;\n      const divisor = 2 ** bits;\n      output.push(Math.floor(accumulator / divisor) & 0xff);\n      accumulator %= divisor;\n    }\n  }\n  if (accumulator !== 0) throw new Error('Non-canonical base64url');\n  return Uint8Array.from(output);\n}\n\nfunction sha256Base64url(value) {\n  return bytesToBase64url(sha256Bytes(value));\n}\n\nconst P256_P = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;\nconst P256_A = P256_P - 3n;\nconst P256_B = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn;\nconst P256_N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;\nconst P256_G = {\n  x: 0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n,\n  y: 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n,\n  z: 1n,\n};\nconst P256_INFINITY = { x: 0n, y: 1n, z: 0n };\n\nfunction modulo(value, modulus) {\n  const result = value % modulus;\n  return result >= 0n ? result : result + modulus;\n}\n\nfunction inverseModulo(value, modulus) {\n  let oldR = modulus;\n  let r = modulo(value, modulus);\n  let oldS = 0n;\n  let s = 1n;\n  while (r !== 0n) {\n    const quotient = oldR / r;\n    [oldR, r] = [r, oldR - quotient * r];\n    [oldS, s] = [s, oldS - quotient * s];\n  }\n  if (oldR !== 1n) throw new Error('Value has no modular inverse');\n  return modulo(oldS, modulus);\n}\n\nfunction pointDouble(point) {\n  if (point.z === 0n || point.y === 0n) return P256_INFINITY;\n  const xx = modulo(point.x * point.x, P256_P);\n  const yy = modulo(point.y * point.y, P256_P);\n  const yyyy = modulo(yy * yy, P256_P);\n  const zz = modulo(point.z * point.z, P256_P);\n  const s = modulo(4n * point.x * yy, P256_P);\n  const m = modulo(3n * xx + P256_A * modulo(zz * zz, P256_P), P256_P);\n  const x = modulo(m * m - 2n * s, P256_P);\n  const y = modulo(m * (s - x) - 8n * yyyy, P256_P);\n  const z = modulo(2n * point.y * point.z, P256_P);\n  return { x, y, z };\n}\n\nfunction pointAdd(left, right) {\n  if (left.z === 0n) return right;\n  if (right.z === 0n) return left;\n  const z1z1 = modulo(left.z * left.z, P256_P);\n  const z2z2 = modulo(right.z * right.z, P256_P);\n  const u1 = modulo(left.x * z2z2, P256_P);\n  const u2 = modulo(right.x * z1z1, P256_P);\n  const s1 = modulo(left.y * right.z * z2z2, P256_P);\n  const s2 = modulo(right.y * left.z * z1z1, P256_P);\n  if (u1 === u2) return s1 === s2 ? pointDouble(left) : P256_INFINITY;\n  const h = modulo(u2 - u1, P256_P);\n  const i = modulo(4n * h * h, P256_P);\n  const j = modulo(h * i, P256_P);\n  const r = modulo(2n * (s2 - s1), P256_P);\n  const v = modulo(u1 * i, P256_P);\n  const x = modulo(r * r - j - 2n * v, P256_P);\n  const y = modulo(r * (v - x) - 2n * s1 * j, P256_P);\n  const z = modulo(((left.z + right.z) ** 2n - z1z1 - z2z2) * h, P256_P);\n  return { x, y, z };\n}\n\nfunction doubleScalarMultiplyP256(leftScalar, rightScalar, rightPoint) {\n  const combined = pointAdd(P256_G, rightPoint);\n  let result = P256_INFINITY;\n  for (let bit = 255; bit >= 0; bit -= 1) {\n    result = pointDouble(result);\n    const leftSet = ((leftScalar >> BigInt(bit)) & 1n) !== 0n;\n    const rightSet = ((rightScalar >> BigInt(bit)) & 1n) !== 0n;\n    if (leftSet && rightSet) result = pointAdd(result, combined);\n    else if (leftSet) result = pointAdd(result, P256_G);\n    else if (rightSet) result = pointAdd(result, rightPoint);\n  }\n  return result;\n}\n\nfunction bytesToBigInt(bytes) {\n  let output = 0n;\n  for (const byte of bytes) output = (output << 8n) | BigInt(byte);\n  return output;\n}\n\nfunction validP256PublicPoint(x, y) {\n  if (x < 0n || x >= P256_P || y < 0n || y >= P256_P) return false;\n  return modulo(y * y - (x * x * x + P256_A * x + P256_B), P256_P) === 0n;\n}\n\nfunction verifyP256Sha256Raw(jwk, signatureBase64url, canonicalMessage) {\n  try {\n    if (!jwk || jwk.kty !== 'EC' || jwk.crv !== 'P-256' ||\n        typeof jwk.x !== 'string' || jwk.x.length !== 43 ||\n        typeof jwk.y !== 'string' || jwk.y.length !== 43 ||\n        typeof signatureBase64url !== 'string' || signatureBase64url.length !== 86 ||\n        typeof canonicalMessage !== 'string') {\n      return false;\n    }\n    const xBytes = base64urlToBytes(jwk.x);\n    const yBytes = base64urlToBytes(jwk.y);\n    const signature = base64urlToBytes(signatureBase64url);\n    if (xBytes.length !== 32 || yBytes.length !== 32 || signature.length !== 64) return false;\n\n    const publicX = bytesToBigInt(xBytes);\n    const publicY = bytesToBigInt(yBytes);\n    if (!validP256PublicPoint(publicX, publicY)) return false;\n\n    const r = bytesToBigInt(signature.subarray(0, 32));\n    const s = bytesToBigInt(signature.subarray(32, 64));\n    if (r <= 0n || r >= P256_N || s <= 0n || s >= P256_N) return false;\n\n    const hash = bytesToBigInt(sha256Bytes(canonicalMessage));\n    const inverseS = inverseModulo(s, P256_N);\n    const u1 = modulo(hash * inverseS, P256_N);\n    const u2 = modulo(r * inverseS, P256_N);\n    const result = doubleScalarMultiplyP256(u1, u2, { x: publicX, y: publicY, z: 1n });\n    if (result.z === 0n) return false;\n    const inverseZ = inverseModulo(result.z, P256_P);\n    const affineX = modulo(result.x * inverseZ * inverseZ, P256_P);\n    return modulo(affineX, P256_N) === r;\n  } catch {\n    return false;\n  }\n}\n\nfunction text(value, max = 120) {\n  return String(value ?? '').replace(/[\\u0000-\\u001f\\u007f]/g, '').trim().slice(0, max);\n}\n\nfunction sheetText(value, max = 120) {\n  const clean = text(value, max);\n  return /^[=+\\-@]/.test(clean) ? \"'\" + clean : clean;\n}\n\nfunction active(value) {\n  return value === true || ['true', 'yes', '1', 'active'].includes(text(value, 16).toLowerCase());\n}\n\nfunction fail(statusCode, message, code = 'AUTH_REJECTED') {\n  return [{ json: { authorized: false, pairing: false, statusCode, message, code } }];\n}\n\nfunction normalizedIdentity(value, max = 100) {\n  return text(value, max).replace(/\\s+/g, '').toUpperCase();\n}\n\nfunction vendorIdFromRow(row) {\n  const name = text(row?.Vendor_Name, 100).replace(/\\s+/g, ' ');\n  const slug = name.normalize('NFKD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '_')\n    .replace(/^_+|_+$/g, '')\n    .slice(0, 60)\n    .replace(/_+$/g, '');\n  return slug ? 'vendor_' + slug + '_001' : '';\n}\n\nfunction canonicalJson(value) {\n  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';\n  if (value && typeof value === 'object') {\n    return '{' + Object.keys(value).sort()\n      .map((key) => JSON.stringify(key) + ':' + canonicalJson(value[key])).join(',') + '}';\n  }\n  return JSON.stringify(value);\n}\n\nconst LIVE_QUOTE_MAX_AGE_MS = 3 * 60 * 1000;\nconst LIVE_QUOTE_FUTURE_TOLERANCE_MS = 60 * 1000;\nconst IST_OFFSET_MS = 330 * 60 * 1000;\nconst NON_PURCHASABLE_LIVE_PRODUCTS = new Set(['GOLD', 'USD INR', 'GOLD COST']);\n\nfunction normalizedLiveText(value, max = 120) {\n  return text(value, max).replace(/\\s+/g, ' ').toUpperCase();\n}\n\nfunction normalizedScripCode(value) {\n  const code = text(value, 80).replace(/^'/, '').toUpperCase();\n  return /^[A-Z0-9][A-Z0-9._:-]{0,79}$/.test(code) ? code : '';\n}\n\nfunction productKeyForScrip(code, productName) {\n  const productVersion = sha256Base64url(normalizedLiveText(productName, 160)).slice(0, 12);\n  return 'ARIHANT:' + code + ':' + productVersion;\n}\n\nfunction canonicalDecimal(value) {\n  const number = Number(value);\n  return Number.isFinite(number) ? String(number) : '';\n}\n\nfunction explicitProductSizeGrams(productName) {\n  const name = normalizedLiveText(productName, 160);\n  const matches = [...name.matchAll(/(?:^|[^A-Z0-9])(\\d+(?:\\.\\d+)?)\\s*(KG|KGS|GM|GMS|GRAMS?|G)(?=[^A-Z0-9]|$)/g)];\n  if (matches.length !== 1) return null;\n  const amount = Number(matches[0][1]);\n  const rawUnit = matches[0][2];\n  const grams = rawUnit === 'KG' || rawUnit === 'KGS' ? amount * 1000 : amount;\n  if (!Number.isSafeInteger(grams) || grams <= 0 || grams > 1000000000) return null;\n  return grams;\n}\n\nfunction parseLiveRateTimestamp(value) {\n  const raw = text(value, 80);\n  const formatResult = (millis) => ({\n    millis,\n    quotedAt: new Date(millis).toISOString(),\n    quotedAtIst: new Date(millis + IST_OFFSET_MS).toISOString().slice(0, 19).replace('T', ' '),\n  });\n  const validClock = (year, month, day, hour, minute, second) => {\n    if (![year, month, day, hour, minute, second].every(Number.isInteger)) return false;\n    const clock = new Date(Date.UTC(year, month - 1, day, hour, minute, second));\n    return clock.getUTCFullYear() === year && clock.getUTCMonth() + 1 === month &&\n      clock.getUTCDate() === day && clock.getUTCHours() === hour &&\n      clock.getUTCMinutes() === minute && clock.getUTCSeconds() === second;\n  };\n  const to24Hour = (hour, marker) => {\n    if (!marker) return hour >= 0 && hour <= 23 ? hour : null;\n    if (hour < 1 || hour > 12) return null;\n    const upper = marker.toUpperCase();\n    if (upper === 'AM') return hour === 12 ? 0 : hour;\n    if (upper === 'PM') return hour === 12 ? 12 : hour + 12;\n    return null;\n  };\n\n  let match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.(\\d{1,9}))?(Z|[+-]\\d{2}:\\d{2})$/i.exec(raw);\n  if (match) {\n    const [, yearText, monthText, dayText, hourText, minuteText, secondText] = match;\n    const parts = [yearText, monthText, dayText, hourText, minuteText, secondText].map(Number);\n    if (!validClock(...parts)) return null;\n    const fraction = match[7] ? '.' + match[7].slice(0, 3).padEnd(3, '0') : '';\n    const normalizedIso = yearText + '-' + monthText + '-' + dayText + 'T' + hourText + ':' +\n      minuteText + ':' + secondText + fraction + match[8].toUpperCase();\n    const millis = Date.parse(normalizedIso);\n    return Number.isFinite(millis) ? formatResult(millis) : null;\n  }\n\n  match = /^(\\d{4})-(\\d{1,2})-(\\d{1,2})[ T](\\d{1,2}):(\\d{1,2})(?::(\\d{1,2}))?\\s*(AM|PM)?$/i.exec(raw);\n  if (match) {\n    const year = Number(match[1]);\n    const month = Number(match[2]);\n    const day = Number(match[3]);\n    const hour = to24Hour(Number(match[4]), match[7]);\n    const minute = Number(match[5]);\n    const second = Number(match[6] || 0);\n    if (hour === null || !validClock(year, month, day, hour, minute, second)) return null;\n    return formatResult(Date.UTC(year, month - 1, day, hour, minute, second) - IST_OFFSET_MS);\n  }\n\n  match = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})(?:[ ,T]+)(\\d{1,2}):(\\d{1,2})(?::(\\d{1,2}))?\\s*(AM|PM)?$/i.exec(raw);\n  if (!match) return null;\n  // The production Google Sheet locale is US, so slash dates are always M/D/YYYY.\n  const month = Number(match[1]);\n  const day = Number(match[2]);\n  const year = Number(match[3]);\n  const hour = to24Hour(Number(match[4]), match[7]);\n  const minute = Number(match[5]);\n  const second = Number(match[6] || 0);\n  if (hour === null || !validClock(year, month, day, hour, minute, second)) return null;\n  return formatResult(Date.UTC(year, month - 1, day, hour, minute, second) - IST_OFFSET_MS);\n}\n\nfunction latestLiveProducts(rows, nowMillis = Date.now()) {\n  const parsed = [];\n  for (let index = 0; index < rows.length; index += 1) {\n    const row = rows[index] ?? {};\n    const hasAnyValue = ['Timestamp_IST', 'Scrip_Code', 'Product', 'Sell_Rate']\n      .some((column) => text(row[column], 180) !== '');\n    if (!hasAnyValue) continue;\n    const timestamp = parseLiveRateTimestamp(row.Timestamp_IST);\n    if (!timestamp) {\n      throw new Error('LIVE_RATE_TIMESTAMP_INVALID');\n    }\n    parsed.push({ row, rowIndex: index, ...timestamp });\n  }\n  if (!parsed.length) throw new Error('LIVE_RATES_EMPTY');\n\n  const globalNewestMillis = Math.max(...parsed.map((entry) => entry.millis));\n  const age = nowMillis - globalNewestMillis;\n  if (age > LIVE_QUOTE_MAX_AGE_MS || age < -LIVE_QUOTE_FUTURE_TOLERANCE_MS) {\n    throw new Error('LIVE_RATES_STALE');\n  }\n\n  const newestBatch = parsed.filter((entry) => entry.millis === globalNewestMillis);\n  const byScrip = new Map();\n  const batchFingerprints = new Map();\n  const purchasableNameOwners = new Map();\n  for (const entry of newestBatch) {\n    const code = normalizedScripCode(entry.row.Scrip_Code);\n    const productName = text(entry.row.Product, 160).replace(/\\s+/g, ' ');\n    const normalizedProduct = normalizedLiveText(productName, 160);\n    if (!code || !productName) throw new Error('LIVE_RATE_PRODUCT_INVALID');\n    if (NON_PURCHASABLE_LIVE_PRODUCTS.has(normalizedProduct)) continue;\n    const productSizeGrams = explicitProductSizeGrams(productName);\n\n    const latestPrice = Number(entry.row.Sell_Rate);\n    const fingerprint = normalizedProduct + '|' +\n      (Number.isFinite(latestPrice) ? canonicalDecimal(latestPrice) : 'INVALID:' + text(entry.row.Sell_Rate, 80));\n    const priorFingerprint = batchFingerprints.get(code);\n    if (priorFingerprint && priorFingerprint !== fingerprint) {\n      throw new Error('LIVE_RATE_BATCH_CONFLICT');\n    }\n    batchFingerprints.set(code, fingerprint);\n    if (!Number.isFinite(latestPrice) || latestPrice <= 0 || latestPrice > 1000000000000) continue;\n    const nameOwner = purchasableNameOwners.get(normalizedProduct);\n    if (nameOwner && nameOwner !== code) throw new Error('LIVE_PRODUCTS_CONFLICT');\n    purchasableNameOwners.set(normalizedProduct, code);\n    const product = {\n      productKey: productKeyForScrip(code, productName),\n      scripCode: code,\n      productName,\n      ...(productSizeGrams ? { productSizeGrams } : {}),\n      latestPrice: canonicalDecimal(latestPrice),\n      quotedAt: entry.quotedAt,\n      quotedAtIst: entry.quotedAtIst,\n      rowIndex: entry.rowIndex,\n    };\n    const existing = byScrip.get(code);\n    if (existing && (existing.productName !== product.productName ||\n        existing.latestPrice !== product.latestPrice || existing.quotedAt !== product.quotedAt ||\n        existing.quotedAtIst !== product.quotedAtIst)) {\n      throw new Error('LIVE_RATE_BATCH_CONFLICT');\n    }\n    if (!existing) byScrip.set(code, product);\n  }\n  if (!byScrip.size) throw new Error('LIVE_PRODUCTS_EMPTY');\n  return [...byScrip.values()]\n    .sort((left, right) => left.rowIndex - right.rowIndex)\n    .map(({ rowIndex: ignoredRowIndex, ...product }) => product);\n}\n\nif (JSON.stringify(body).length > 12000) {\n  return fail(413, 'Request is too large.', 'PAYLOAD_TOO_LARGE');\n}\n\nconst activeVendors = [];\nconst seenVendorIds = new Set();\nconst seenVendorNames = new Set();\nfor (const row of vendors) {\n  if (!active(row.Active)) continue;\n  const vendorName = text(row.Vendor_Name, 100);\n  const vendorId = vendorIdFromRow(row);\n  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/.test(vendorId) || !vendorName) {\n    return fail(500, 'Active vendor data is incomplete.', 'VENDOR_STATE_INVALID');\n  }\n  const key = normalizedIdentity(vendorId, 80);\n  const nameKey = vendorName.replace(/\\s+/g, ' ').toLowerCase();\n  if (seenVendorIds.has(key) || seenVendorNames.has(nameKey)) {\n    return fail(500, 'Active vendor IDs and names must be unique.', 'VENDOR_STATE_CONFLICT');\n  }\n  seenVendorIds.add(key);\n  seenVendorNames.add(nameKey);\n  activeVendors.push({\n    vendor_id: vendorId,\n    vendor_name: vendorName,\n    active: true,\n  });\n}\nactiveVendors.sort((left, right) => left.vendor_name.localeCompare(right.vendor_name, 'en', { sensitivity: 'base' }));\n\nif (body.kind === 'LIST_VENDORS') {\n  return [{ json: {\n    authorized: true,\n    pairing: false,\n    statusCode: 200,\n    code: 'VENDORS_LISTED',\n    response: { vendors: activeVendors },\n  } }];\n}\n\nif (body.kind === 'GET_LIVE_PRODUCTS') {\n  const authHeader = Object.entries(headers)\n    .find(([key]) => key.toLowerCase() === 'authorization')?.[1] ?? '';\n  const bearerMatch = /^Bearer\\s+(.+)$/i.exec(String(authHeader));\n  if (!bearerMatch) {\n    return fail(401, 'Device token is required.', 'TOKEN_REQUIRED');\n  }\n  const rawToken = bearerMatch[1].trim();\n  if (rawToken.length < 32 || rawToken.length > 256) {\n    return fail(401, 'Device session is invalid or expired.', 'SESSION_INVALID');\n  }\n  const tokenHash = sha256Base64url(rawToken);\n  const sessionMatches = bindings.filter((row) => text(row.Token_Hash, 160) === tokenHash);\n  if (sessionMatches.length !== 1) {\n    return fail(sessionMatches.length ? 500 : 401,\n      sessionMatches.length ? 'Device binding is not unique.' : 'Device session is invalid or expired.',\n      sessionMatches.length ? 'DEVICE_STATE_CONFLICT' : 'SESSION_INVALID');\n  }\n  const session = sessionMatches[0];\n  const sessionExpiry = Date.parse(session.Expires_At);\n  if (!active(session.Active) || !Number.isFinite(sessionExpiry) || sessionExpiry <= Date.now()) {\n    return fail(401, 'Device session is invalid or expired.', 'SESSION_INVALID');\n  }\n  const sessionBindingId = text(session.Binding_ID, 80);\n  if (!/^bnd_[A-Za-z0-9_-]{20,60}$/.test(sessionBindingId)) {\n    return fail(401, 'Device session must be paired again.', 'SESSION_REPAIR_REQUIRED');\n  }\n  if (bindings.filter((row) => text(row.Binding_ID, 80) === sessionBindingId).length !== 1) {\n    return fail(500, 'Device binding identity is not unique.', 'DEVICE_STATE_CONFLICT');\n  }\n  const sessionVendorId = text(session.Vendor_ID, 80);\n  if (!sessionVendorId) {\n    return fail(500, 'Device vendor binding is incomplete.', 'DEVICE_STATE_INVALID');\n  }\n  const sessionVendorMatches = vendors.filter((row) =>\n    active(row.Active) &&\n    normalizedIdentity(vendorIdFromRow(row), 80) === normalizedIdentity(sessionVendorId, 80));\n  if (sessionVendorMatches.length !== 1 || !text(sessionVendorMatches[0].Vendor_Name, 100)) {\n    return fail(500, 'Bound vendor data is missing or ambiguous.',\n      sessionVendorMatches.length > 1 ? 'VENDOR_STATE_CONFLICT' : 'VENDOR_STATE_INVALID');\n  }\n  try {\n    return [{ json: {\n      authorized: true,\n      pairing: false,\n      statusCode: 200,\n      code: 'LIVE_PRODUCTS_LISTED',\n      response: {\n        serverTime: new Date().toISOString(),\n        products: latestLiveProducts(liveRates)\n          .map(({ quotedAtIst: ignoredQuotedAtIst, ...product }) => product),\n      },\n    } }];\n  } catch (error) {\n    const code = text(error?.message, 80);\n    const unavailable = ['LIVE_RATES_EMPTY', 'LIVE_RATES_STALE', 'LIVE_PRODUCTS_EMPTY'].includes(code);\n    return fail(unavailable ? 503 : 500,\n      unavailable ? 'Live products are temporarily unavailable.' : 'Live product data is invalid.',\n      code || 'LIVE_RATE_STATE_INVALID');\n  }\n}\n\nconst vendorId = text(body.vendor_id ?? body.vendorId, 80);\nconst deviceId = text(body.device_id ?? body.deviceId, 100);\nconst jwk = body.public_key_jwk ?? body.publicKeyJwk;\nif (body.kind !== 'PAIR_DEVICE' || !vendorId || !deviceId) {\n  return fail(400, 'Vendor and device are required.', 'PAIRING_FORMAT_INVALID');\n}\nif (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/.test(vendorId) ||\n    !/^[A-Za-z0-9][A-Za-z0-9._:-]{5,99}$/.test(deviceId)) {\n  return fail(400, 'Vendor or device identity is invalid.', 'PAIRING_FORMAT_INVALID');\n}\nif (!jwk || jwk.kty !== 'EC' || jwk.crv !== 'P-256' ||\n    !/^[A-Za-z0-9_-]{40,50}$/.test(text(jwk.x, 100)) ||\n    !/^[A-Za-z0-9_-]{40,50}$/.test(text(jwk.y, 100))) {\n  return fail(400, 'This device key is not supported.', 'DEVICE_KEY_INVALID');\n}\ntry {\n  const publicX = base64urlToBytes(text(jwk.x, 100));\n  const publicY = base64urlToBytes(text(jwk.y, 100));\n  if (publicX.length !== 32 || publicY.length !== 32 ||\n      !validP256PublicPoint(bytesToBigInt(publicX), bytesToBigInt(publicY))) {\n    return fail(400, 'This device key is not a valid P-256 point.', 'DEVICE_KEY_INVALID');\n  }\n} catch {\n  return fail(400, 'This device key is not a valid P-256 point.', 'DEVICE_KEY_INVALID');\n}\n\nconst vendorMatches = vendors.filter((row) =>\n  active(row.Active) && normalizedIdentity(vendorIdFromRow(row), 80) === normalizedIdentity(vendorId, 80));\nif (vendorMatches.length !== 1) {\n  return fail(vendorMatches.length ? 500 : 404,\n    vendorMatches.length ? 'Vendor data is not unique.' : 'Vendor is not active.',\n    vendorMatches.length ? 'VENDOR_STATE_CONFLICT' : 'VENDOR_NOT_FOUND');\n}\nconst vendor = vendorMatches[0];\nconst storedVendorId = vendorIdFromRow(vendor);\nconst vendorName = text(vendor.Vendor_Name, 100);\nif (!storedVendorId || !vendorName) {\n  return fail(500, 'Vendor data is incomplete.', 'VENDOR_STATE_INVALID');\n}\n\nconst requestedKey = {\n  kty: 'EC',\n  crv: 'P-256',\n  x: text(jwk.x, 100),\n  y: text(jwk.y, 100),\n  ext: true,\n  key_ops: ['verify'],\n};\nconst requestedKeyJson = JSON.stringify(requestedKey);\nconst expectedDeviceId = 'dev_' + sha256Base64url(canonicalJson(requestedKey)).slice(0, 24);\nif (deviceId !== expectedDeviceId) {\n  return fail(409, 'Device identity does not match its public key.', 'DEVICE_KEY_MISMATCH');\n}\nconst now = new Date();\nlet preservedKey = requestedKeyJson;\nlet preservedSequence = 0;\nlet preservedPairedAt = now.toISOString();\nlet preservedActive = true;\nlet bindingId = 'bnd_' + sha256Base64url(\n  normalizedIdentity(storedVendorId, 80) + '|' + deviceId + '|' + requestedKey.x + '|' + requestedKey.y,\n).slice(0, 36);\n\nconst seenBindingIds = new Set();\nfor (const row of bindings) {\n  const storedBindingId = text(row.Binding_ID, 80);\n  if (!storedBindingId) continue;\n  if (!/^bnd_[A-Za-z0-9_-]{20,60}$/.test(storedBindingId) || seenBindingIds.has(storedBindingId)) {\n    return fail(500, 'Device binding identifiers are invalid or duplicated.', 'DEVICE_STATE_CONFLICT');\n  }\n  seenBindingIds.add(storedBindingId);\n}\n\nfunction storedKeyMatches(row) {\n  try {\n    const raw = typeof row.Public_Key_JWK === 'string'\n      ? JSON.parse(row.Public_Key_JWK)\n      : row.Public_Key_JWK;\n    return raw?.kty === 'EC' && raw?.crv === 'P-256' &&\n      text(raw.x, 100) === requestedKey.x && text(raw.y, 100) === requestedKey.y;\n  } catch {\n    return false;\n  }\n}\n\nconst sameDeviceBindings = bindings.filter((row) => text(row.Device_ID, 100) === deviceId);\nif (sameDeviceBindings.some((row) =>\n  normalizedIdentity(row.Vendor_ID, 80) !== normalizedIdentity(storedVendorId, 80))) {\n  return fail(409, 'This device identity is already locked to another vendor.', 'DEVICE_VENDOR_LOCKED');\n}\nconst sameVendorDeviceBindings = sameDeviceBindings.filter((row) =>\n  normalizedIdentity(row.Vendor_ID, 80) === normalizedIdentity(storedVendorId, 80));\nif (sameVendorDeviceBindings.some((row) => !active(row.Active))) {\n  return fail(403, 'This vendor device identity has been revoked.', 'DEVICE_REVOKED');\n}\n\nconst exactBindings = sameVendorDeviceBindings.filter(storedKeyMatches);\nconst versionedExactBindings = exactBindings.filter((row) => text(row.Binding_ID, 80));\nconst legacyExactBindings = exactBindings.filter((row) => !text(row.Binding_ID, 80));\nif (versionedExactBindings.length > 1 ||\n    (versionedExactBindings.length === 0 && legacyExactBindings.length > 1)) {\n  return fail(500, 'This exact device enrollment is duplicated.', 'DEVICE_STATE_CONFLICT');\n}\nconst existingExact = versionedExactBindings[0] ?? legacyExactBindings[0] ?? null;\n\nif (existingExact) {\n  const existing = existingExact;\n  if (!active(existing.Active)) {\n    return fail(403, 'This exact device key has been revoked.', 'DEVICE_REVOKED');\n  }\n  const existingTokenHash = text(existing.Token_Hash, 160);\n  if (existingTokenHash && !/^[A-Za-z0-9_-]{43}$/.test(existingTokenHash)) {\n    return fail(409, 'Stored device token is invalid.', 'DEVICE_STATE_INVALID');\n  }\n  const rawSavedSequence = text(existing.Last_Sequence, 40);\n  const savedSequence = rawSavedSequence ? Number(rawSavedSequence) : 0;\n  if (!Number.isSafeInteger(savedSequence) || savedSequence < 0) {\n    return fail(409, 'Stored device sequence is invalid.', 'DEVICE_STATE_INVALID');\n  }\n  const existingBindingId = text(existing.Binding_ID, 80);\n  if (existingBindingId) bindingId = existingBindingId;\n  preservedSequence = savedSequence;\n  preservedPairedAt = text(existing.Paired_At, 80) || preservedPairedAt;\n  preservedActive = existing.Active;\n}\n\nconst bindingIdOwners = bindings.filter((row) => text(row.Binding_ID, 80) === bindingId);\nif (bindingIdOwners.length > 1 ||\n    (bindingIdOwners.length === 1 && bindingIdOwners[0] !== existingExact)) {\n  return fail(500, 'Generated device binding identity conflicts with stored data.', 'DEVICE_STATE_CONFLICT');\n}\n\nconst token = text($('Generate Pairing Token').first().json.pairingToken, 100);\nif (!/^[A-Za-z0-9_-]{40,100}$/.test(token)) {\n  return fail(500, 'Secure pairing service is unavailable.', 'SERVICE_UNAVAILABLE');\n}\nconst tokenHash = sha256Base64url(token);\nconst expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();\nconst responseVendor = {\n  vendor_id: storedVendorId,\n  vendor_name: vendorName,\n  id: storedVendorId,\n  name: vendorName,\n};\n\nreturn [{ json: {\n  authorized: true,\n  pairing: true,\n  statusCode: 200,\n  code: 'PAIRED',\n  response: {\n    token,\n    expires_at: expiresAt,\n    last_sequence: preservedSequence,\n    expiresAt,\n    lastSequence: preservedSequence,\n    vendor: responseVendor,\n  },\n  Token_Hash: tokenHash,\n  Binding_ID: bindingId,\n  Vendor_ID: storedVendorId,\n  Device_ID: sheetText(deviceId, 100),\n  Public_Key_JWK: preservedKey,\n  Expires_At: expiresAt,\n  Active: preservedActive,\n  Last_Sequence: preservedSequence,\n  Paired_At: preservedPairedAt,\n  Last_Seen_At: now.toISOString(),\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -370,
+        -260
+      ],
+      "id": "a1b14d1e-f414-4238-b331-9aa4d2e0560f",
+      "name": "Handle Auth Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "auth-ok",
+              "leftValue": "={{ $json.authorized }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -130,
+        -260
+      ],
+      "id": "62c1c39f-55de-47b4-8a0d-a76394d295b1",
+      "name": "Auth Approved?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "pair-device",
+              "leftValue": "={{ $json.pairing }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        130,
+        -350
+      ],
+      "id": "303667ad-1d67-4374-abce-b91d9c8cc501",
+      "name": "Pair Device?"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g",
+          "mode": "id",
+          "cachedResultName": "Arihant Goldybike Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "_Device_Bindings",
+          "mode": "name",
+          "cachedResultName": "_Device_Bindings",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Token_Hash": "={{ $('Handle Auth Request').first().json.Token_Hash }}",
+            "Vendor_ID": "={{ $('Handle Auth Request').first().json.Vendor_ID }}",
+            "Device_ID": "={{ $('Handle Auth Request').first().json.Device_ID }}",
+            "Public_Key_JWK": "={{ $('Handle Auth Request').first().json.Public_Key_JWK }}",
+            "Expires_At": "={{ $('Handle Auth Request').first().json.Expires_At }}",
+            "Active": "={{ $('Handle Auth Request').first().json.Active }}",
+            "Last_Sequence": "={{ $('Handle Auth Request').first().json.Last_Sequence }}",
+            "Paired_At": "={{ $('Handle Auth Request').first().json.Paired_At }}",
+            "Last_Seen_At": "={{ $('Handle Auth Request').first().json.Last_Seen_At }}",
+            "Binding_ID": "={{ $('Handle Auth Request').first().json.Binding_ID }}"
+          },
+          "matchingColumns": [
+            "Binding_ID"
+          ],
+          "schema": [
+            {
+              "id": "Token_Hash",
+              "displayName": "Token_Hash",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Vendor_ID",
+              "displayName": "Vendor_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Device_ID",
+              "displayName": "Device_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Public_Key_JWK",
+              "displayName": "Public_Key_JWK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Expires_At",
+              "displayName": "Expires_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Active",
+              "displayName": "Active",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Last_Sequence",
+              "displayName": "Last_Sequence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Paired_At",
+              "displayName": "Paired_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Last_Seen_At",
+              "displayName": "Last_Seen_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Binding_ID",
+              "displayName": "Binding_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        390,
+        -430
+      ],
+      "id": "b7f22a70-b999-4812-a998-df94769fa0d0",
+      "name": "Upsert Device Binding"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $('Handle Auth Request').first().json.response }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        650,
+        -350
+      ],
+      "id": "788a1834-566b-4abf-bb70-25cb11c26a6d",
+      "name": "Respond Auth Success"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { message: $json.message, code: $json.code } }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        130,
+        -150
+      ],
+      "id": "cdf67b19-e373-4b46-94d3-6a0e6880f2fb",
+      "name": "Respond Auth Error"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sunaar-bullion-events",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1480,
+        360
+      ],
+      "id": "9dc17d9d-4298-4d6e-9614-a87f32219599",
+      "name": "Order Event Webhook",
+      "webhookId": "13edb60b-c33f-460a-9a41-a052ea876a78"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g",
+          "mode": "id",
+          "cachedResultName": "Arihant Goldybike Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "_Device_Bindings",
+          "mode": "name",
+          "cachedResultName": "_Device_Bindings",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1260,
+        360
+      ],
+      "id": "bd12107c-850d-4efc-92d1-2cedb24561d5",
+      "name": "Read Device Bindings",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g",
+          "mode": "id",
+          "cachedResultName": "Arihant Goldybike Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Vendors",
+          "mode": "name",
+          "cachedResultName": "Vendors",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1040,
+        360
+      ],
+      "id": "3f9752c4-3436-4cdc-85f9-735ae232b8d0",
+      "name": "Read Vendors For Event",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g",
+          "mode": "id",
+          "cachedResultName": "Arihant Goldybike Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Vendor_Attempts",
+          "mode": "name",
+          "cachedResultName": "Vendor_Attempts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -820,
+        360
+      ],
+      "id": "9c815ea9-7bbd-4e2b-b6d8-93b5456909c1",
+      "name": "Read Vendor Attempts",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g",
+          "mode": "id",
+          "cachedResultName": "Arihant Goldybike Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Live_Rates",
+          "mode": "name",
+          "cachedResultName": "Live_Rates",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -600,
+        360
+      ],
+      "id": "88cc93be-60c1-4ad9-b0e4-04048ad72482",
+      "name": "Read Live Rates For Event",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const request = $('Order Event Webhook').first().json;\nconst body = request.body ?? request;\nconst headers = request.headers ?? {};\nconst bindings = $('Read Device Bindings').all().map((item) => item.json ?? {});\nconst vendors = $('Read Vendors For Event').all().map((item) => item.json ?? {});\nconst ledger = $('Read Vendor Attempts').all().map((item) => item.json ?? {});\nconst liveRates = $('Read Live Rates For Event').all().map((item) => item.json ?? {});\nconst SHA256_K = new Uint32Array([\n  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,\n  0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,\n  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,\n  0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,\n  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,\n  0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,\n  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,\n  0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,\n  0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,\n  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3,\n  0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,\n  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5,\n  0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,\n  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,\n  0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,\n]);\n\nfunction utf8Bytes(value) {\n  const input = String(value);\n  const output = [];\n  for (let index = 0; index < input.length; index += 1) {\n    let codePoint = input.charCodeAt(index);\n    if (codePoint >= 0xd800 && codePoint <= 0xdbff) {\n      const next = input.charCodeAt(index + 1);\n      if (next >= 0xdc00 && next <= 0xdfff) {\n        codePoint = 0x10000 + ((codePoint - 0xd800) << 10) + (next - 0xdc00);\n        index += 1;\n      } else {\n        codePoint = 0xfffd;\n      }\n    } else if (codePoint >= 0xdc00 && codePoint <= 0xdfff) {\n      codePoint = 0xfffd;\n    }\n\n    if (codePoint <= 0x7f) {\n      output.push(codePoint);\n    } else if (codePoint <= 0x7ff) {\n      output.push(0xc0 | (codePoint >>> 6), 0x80 | (codePoint & 0x3f));\n    } else if (codePoint <= 0xffff) {\n      output.push(\n        0xe0 | (codePoint >>> 12),\n        0x80 | ((codePoint >>> 6) & 0x3f),\n        0x80 | (codePoint & 0x3f),\n      );\n    } else {\n      output.push(\n        0xf0 | (codePoint >>> 18),\n        0x80 | ((codePoint >>> 12) & 0x3f),\n        0x80 | ((codePoint >>> 6) & 0x3f),\n        0x80 | (codePoint & 0x3f),\n      );\n    }\n  }\n  return Uint8Array.from(output);\n}\n\nfunction rotateRight32(value, count) {\n  return (value >>> count) | (value << (32 - count));\n}\n\nfunction sha256Bytes(value) {\n  const message = utf8Bytes(value);\n  const paddedLength = Math.ceil((message.length + 9) / 64) * 64;\n  const padded = new Uint8Array(paddedLength);\n  padded.set(message);\n  padded[message.length] = 0x80;\n\n  let bitLength = BigInt(message.length) * 8n;\n  for (let index = paddedLength - 1; index >= paddedLength - 8; index -= 1) {\n    padded[index] = Number(bitLength & 0xffn);\n    bitLength >>= 8n;\n  }\n\n  let h0 = 0x6a09e667;\n  let h1 = 0xbb67ae85;\n  let h2 = 0x3c6ef372;\n  let h3 = 0xa54ff53a;\n  let h4 = 0x510e527f;\n  let h5 = 0x9b05688c;\n  let h6 = 0x1f83d9ab;\n  let h7 = 0x5be0cd19;\n  const words = new Uint32Array(64);\n\n  for (let offset = 0; offset < padded.length; offset += 64) {\n    for (let index = 0; index < 16; index += 1) {\n      const position = offset + index * 4;\n      words[index] = (\n        (padded[position] << 24) |\n        (padded[position + 1] << 16) |\n        (padded[position + 2] << 8) |\n        padded[position + 3]\n      ) >>> 0;\n    }\n    for (let index = 16; index < 64; index += 1) {\n      const before15 = words[index - 15];\n      const before2 = words[index - 2];\n      const sigma0 = rotateRight32(before15, 7) ^ rotateRight32(before15, 18) ^ (before15 >>> 3);\n      const sigma1 = rotateRight32(before2, 17) ^ rotateRight32(before2, 19) ^ (before2 >>> 10);\n      words[index] = (words[index - 16] + sigma0 + words[index - 7] + sigma1) >>> 0;\n    }\n\n    let a = h0;\n    let b = h1;\n    let c = h2;\n    let d = h3;\n    let e = h4;\n    let f = h5;\n    let g = h6;\n    let h = h7;\n\n    for (let index = 0; index < 64; index += 1) {\n      const sum1 = rotateRight32(e, 6) ^ rotateRight32(e, 11) ^ rotateRight32(e, 25);\n      const choice = (e & f) ^ (~e & g);\n      const temporary1 = (h + sum1 + choice + SHA256_K[index] + words[index]) >>> 0;\n      const sum0 = rotateRight32(a, 2) ^ rotateRight32(a, 13) ^ rotateRight32(a, 22);\n      const majority = (a & b) ^ (a & c) ^ (b & c);\n      const temporary2 = (sum0 + majority) >>> 0;\n      h = g;\n      g = f;\n      f = e;\n      e = (d + temporary1) >>> 0;\n      d = c;\n      c = b;\n      b = a;\n      a = (temporary1 + temporary2) >>> 0;\n    }\n\n    h0 = (h0 + a) >>> 0;\n    h1 = (h1 + b) >>> 0;\n    h2 = (h2 + c) >>> 0;\n    h3 = (h3 + d) >>> 0;\n    h4 = (h4 + e) >>> 0;\n    h5 = (h5 + f) >>> 0;\n    h6 = (h6 + g) >>> 0;\n    h7 = (h7 + h) >>> 0;\n  }\n\n  const digest = new Uint8Array(32);\n  const state = [h0, h1, h2, h3, h4, h5, h6, h7];\n  for (let index = 0; index < state.length; index += 1) {\n    const value32 = state[index];\n    digest[index * 4] = value32 >>> 24;\n    digest[index * 4 + 1] = value32 >>> 16;\n    digest[index * 4 + 2] = value32 >>> 8;\n    digest[index * 4 + 3] = value32;\n  }\n  return digest;\n}\n\nconst BASE64URL_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';\n\nfunction bytesToBase64url(bytes) {\n  let output = '';\n  for (let index = 0; index < bytes.length; index += 3) {\n    const remaining = bytes.length - index;\n    const block = (bytes[index] << 16) |\n      ((remaining > 1 ? bytes[index + 1] : 0) << 8) |\n      (remaining > 2 ? bytes[index + 2] : 0);\n    output += BASE64URL_ALPHABET[(block >>> 18) & 63];\n    output += BASE64URL_ALPHABET[(block >>> 12) & 63];\n    if (remaining > 1) output += BASE64URL_ALPHABET[(block >>> 6) & 63];\n    if (remaining > 2) output += BASE64URL_ALPHABET[block & 63];\n  }\n  return output;\n}\n\nfunction base64urlToBytes(value) {\n  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]*$/.test(value) || value.length % 4 === 1) {\n    throw new Error('Invalid base64url');\n  }\n  const output = [];\n  let accumulator = 0;\n  let bits = 0;\n  for (const character of value) {\n    const digit = BASE64URL_ALPHABET.indexOf(character);\n    accumulator = accumulator * 64 + digit;\n    bits += 6;\n    while (bits >= 8) {\n      bits -= 8;\n      const divisor = 2 ** bits;\n      output.push(Math.floor(accumulator / divisor) & 0xff);\n      accumulator %= divisor;\n    }\n  }\n  if (accumulator !== 0) throw new Error('Non-canonical base64url');\n  return Uint8Array.from(output);\n}\n\nfunction sha256Base64url(value) {\n  return bytesToBase64url(sha256Bytes(value));\n}\n\nconst P256_P = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;\nconst P256_A = P256_P - 3n;\nconst P256_B = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn;\nconst P256_N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;\nconst P256_G = {\n  x: 0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n,\n  y: 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n,\n  z: 1n,\n};\nconst P256_INFINITY = { x: 0n, y: 1n, z: 0n };\n\nfunction modulo(value, modulus) {\n  const result = value % modulus;\n  return result >= 0n ? result : result + modulus;\n}\n\nfunction inverseModulo(value, modulus) {\n  let oldR = modulus;\n  let r = modulo(value, modulus);\n  let oldS = 0n;\n  let s = 1n;\n  while (r !== 0n) {\n    const quotient = oldR / r;\n    [oldR, r] = [r, oldR - quotient * r];\n    [oldS, s] = [s, oldS - quotient * s];\n  }\n  if (oldR !== 1n) throw new Error('Value has no modular inverse');\n  return modulo(oldS, modulus);\n}\n\nfunction pointDouble(point) {\n  if (point.z === 0n || point.y === 0n) return P256_INFINITY;\n  const xx = modulo(point.x * point.x, P256_P);\n  const yy = modulo(point.y * point.y, P256_P);\n  const yyyy = modulo(yy * yy, P256_P);\n  const zz = modulo(point.z * point.z, P256_P);\n  const s = modulo(4n * point.x * yy, P256_P);\n  const m = modulo(3n * xx + P256_A * modulo(zz * zz, P256_P), P256_P);\n  const x = modulo(m * m - 2n * s, P256_P);\n  const y = modulo(m * (s - x) - 8n * yyyy, P256_P);\n  const z = modulo(2n * point.y * point.z, P256_P);\n  return { x, y, z };\n}\n\nfunction pointAdd(left, right) {\n  if (left.z === 0n) return right;\n  if (right.z === 0n) return left;\n  const z1z1 = modulo(left.z * left.z, P256_P);\n  const z2z2 = modulo(right.z * right.z, P256_P);\n  const u1 = modulo(left.x * z2z2, P256_P);\n  const u2 = modulo(right.x * z1z1, P256_P);\n  const s1 = modulo(left.y * right.z * z2z2, P256_P);\n  const s2 = modulo(right.y * left.z * z1z1, P256_P);\n  if (u1 === u2) return s1 === s2 ? pointDouble(left) : P256_INFINITY;\n  const h = modulo(u2 - u1, P256_P);\n  const i = modulo(4n * h * h, P256_P);\n  const j = modulo(h * i, P256_P);\n  const r = modulo(2n * (s2 - s1), P256_P);\n  const v = modulo(u1 * i, P256_P);\n  const x = modulo(r * r - j - 2n * v, P256_P);\n  const y = modulo(r * (v - x) - 2n * s1 * j, P256_P);\n  const z = modulo(((left.z + right.z) ** 2n - z1z1 - z2z2) * h, P256_P);\n  return { x, y, z };\n}\n\nfunction doubleScalarMultiplyP256(leftScalar, rightScalar, rightPoint) {\n  const combined = pointAdd(P256_G, rightPoint);\n  let result = P256_INFINITY;\n  for (let bit = 255; bit >= 0; bit -= 1) {\n    result = pointDouble(result);\n    const leftSet = ((leftScalar >> BigInt(bit)) & 1n) !== 0n;\n    const rightSet = ((rightScalar >> BigInt(bit)) & 1n) !== 0n;\n    if (leftSet && rightSet) result = pointAdd(result, combined);\n    else if (leftSet) result = pointAdd(result, P256_G);\n    else if (rightSet) result = pointAdd(result, rightPoint);\n  }\n  return result;\n}\n\nfunction bytesToBigInt(bytes) {\n  let output = 0n;\n  for (const byte of bytes) output = (output << 8n) | BigInt(byte);\n  return output;\n}\n\nfunction validP256PublicPoint(x, y) {\n  if (x < 0n || x >= P256_P || y < 0n || y >= P256_P) return false;\n  return modulo(y * y - (x * x * x + P256_A * x + P256_B), P256_P) === 0n;\n}\n\nfunction verifyP256Sha256Raw(jwk, signatureBase64url, canonicalMessage) {\n  try {\n    if (!jwk || jwk.kty !== 'EC' || jwk.crv !== 'P-256' ||\n        typeof jwk.x !== 'string' || jwk.x.length !== 43 ||\n        typeof jwk.y !== 'string' || jwk.y.length !== 43 ||\n        typeof signatureBase64url !== 'string' || signatureBase64url.length !== 86 ||\n        typeof canonicalMessage !== 'string') {\n      return false;\n    }\n    const xBytes = base64urlToBytes(jwk.x);\n    const yBytes = base64urlToBytes(jwk.y);\n    const signature = base64urlToBytes(signatureBase64url);\n    if (xBytes.length !== 32 || yBytes.length !== 32 || signature.length !== 64) return false;\n\n    const publicX = bytesToBigInt(xBytes);\n    const publicY = bytesToBigInt(yBytes);\n    if (!validP256PublicPoint(publicX, publicY)) return false;\n\n    const r = bytesToBigInt(signature.subarray(0, 32));\n    const s = bytesToBigInt(signature.subarray(32, 64));\n    if (r <= 0n || r >= P256_N || s <= 0n || s >= P256_N) return false;\n\n    const hash = bytesToBigInt(sha256Bytes(canonicalMessage));\n    const inverseS = inverseModulo(s, P256_N);\n    const u1 = modulo(hash * inverseS, P256_N);\n    const u2 = modulo(r * inverseS, P256_N);\n    const result = doubleScalarMultiplyP256(u1, u2, { x: publicX, y: publicY, z: 1n });\n    if (result.z === 0n) return false;\n    const inverseZ = inverseModulo(result.z, P256_P);\n    const affineX = modulo(result.x * inverseZ * inverseZ, P256_P);\n    return modulo(affineX, P256_N) === r;\n  } catch {\n    return false;\n  }\n}\n\nfunction text(value, max = 180) {\n  return String(value ?? '').replace(/[\\u0000-\\u001f\\u007f]/g, '').trim().slice(0, max);\n}\n\nfunction sheetText(value, max = 180) {\n  const clean = text(value, max);\n  return /^[=+\\-@]/.test(clean) ? \"'\" + clean : clean;\n}\n\nfunction versionText(value) {\n  if (typeof value !== 'string') return '';\n  return text(value, 60).replace(/[^A-Za-z0-9._+-]/g, '');\n}\n\nfunction active(value) {\n  return value === true || ['true', 'yes', '1', 'active'].includes(text(value, 16).toLowerCase());\n}\n\nfunction fail(statusCode, message, code = 'EVENT_REJECTED', lastSequence = null, eventId = '') {\n  return [{ json: {\n    accepted: false,\n    duplicate: false,\n    statusCode,\n    message,\n    code,\n    lastSequence,\n    Event_ID: sheetText(eventId, 100),\n  } }];\n}\n\nfunction canonicalJson(value) {\n  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';\n  if (value && typeof value === 'object') {\n    return '{' + Object.keys(value).sort().map((key) => JSON.stringify(key) + ':' + canonicalJson(value[key])).join(',') + '}';\n  }\n  return JSON.stringify(value);\n}\n\nfunction ist(value) {\n  const date = new Date(value);\n  if (Number.isNaN(date.getTime())) return '';\n  return new Intl.DateTimeFormat('en-CA', {\n    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,\n  }).format(date).replace(',', '');\n}\n\nfunction normalizedIdentity(value, max = 100) {\n  return text(value, max).replace(/\\s+/g, '').toUpperCase();\n}\n\nfunction normalizedBusinessText(value, max = 100) {\n  return text(value, max).replace(/\\s+/g, ' ').toUpperCase();\n}\n\nfunction vendorIdFromRow(row) {\n  const name = text(row?.Vendor_Name, 100).replace(/\\s+/g, ' ');\n  const slug = name.normalize('NFKD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '_')\n    .replace(/^_+|_+$/g, '')\n    .slice(0, 60)\n    .replace(/_+$/g, '');\n  return slug ? 'vendor_' + slug + '_001' : '';\n}\n\nconst LIVE_QUOTE_MAX_AGE_MS = 3 * 60 * 1000;\nconst LIVE_QUOTE_FUTURE_TOLERANCE_MS = 60 * 1000;\nconst IST_OFFSET_MS = 330 * 60 * 1000;\nconst NON_PURCHASABLE_LIVE_PRODUCTS = new Set(['GOLD', 'USD INR', 'GOLD COST']);\n\nfunction normalizedLiveText(value, max = 120) {\n  return text(value, max).replace(/\\s+/g, ' ').toUpperCase();\n}\n\nfunction normalizedScripCode(value) {\n  const code = text(value, 80).replace(/^'/, '').toUpperCase();\n  return /^[A-Z0-9][A-Z0-9._:-]{0,79}$/.test(code) ? code : '';\n}\n\nfunction productKeyForScrip(code, productName) {\n  const productVersion = sha256Base64url(normalizedLiveText(productName, 160)).slice(0, 12);\n  return 'ARIHANT:' + code + ':' + productVersion;\n}\n\nfunction canonicalDecimal(value) {\n  const number = Number(value);\n  return Number.isFinite(number) ? String(number) : '';\n}\n\nfunction explicitProductSizeGrams(productName) {\n  const name = normalizedLiveText(productName, 160);\n  const matches = [...name.matchAll(/(?:^|[^A-Z0-9])(\\d+(?:\\.\\d+)?)\\s*(KG|KGS|GM|GMS|GRAMS?|G)(?=[^A-Z0-9]|$)/g)];\n  if (matches.length !== 1) return null;\n  const amount = Number(matches[0][1]);\n  const rawUnit = matches[0][2];\n  const grams = rawUnit === 'KG' || rawUnit === 'KGS' ? amount * 1000 : amount;\n  if (!Number.isSafeInteger(grams) || grams <= 0 || grams > 1000000000) return null;\n  return grams;\n}\n\nfunction parseLiveRateTimestamp(value) {\n  const raw = text(value, 80);\n  const formatResult = (millis) => ({\n    millis,\n    quotedAt: new Date(millis).toISOString(),\n    quotedAtIst: new Date(millis + IST_OFFSET_MS).toISOString().slice(0, 19).replace('T', ' '),\n  });\n  const validClock = (year, month, day, hour, minute, second) => {\n    if (![year, month, day, hour, minute, second].every(Number.isInteger)) return false;\n    const clock = new Date(Date.UTC(year, month - 1, day, hour, minute, second));\n    return clock.getUTCFullYear() === year && clock.getUTCMonth() + 1 === month &&\n      clock.getUTCDate() === day && clock.getUTCHours() === hour &&\n      clock.getUTCMinutes() === minute && clock.getUTCSeconds() === second;\n  };\n  const to24Hour = (hour, marker) => {\n    if (!marker) return hour >= 0 && hour <= 23 ? hour : null;\n    if (hour < 1 || hour > 12) return null;\n    const upper = marker.toUpperCase();\n    if (upper === 'AM') return hour === 12 ? 0 : hour;\n    if (upper === 'PM') return hour === 12 ? 12 : hour + 12;\n    return null;\n  };\n\n  let match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.(\\d{1,9}))?(Z|[+-]\\d{2}:\\d{2})$/i.exec(raw);\n  if (match) {\n    const [, yearText, monthText, dayText, hourText, minuteText, secondText] = match;\n    const parts = [yearText, monthText, dayText, hourText, minuteText, secondText].map(Number);\n    if (!validClock(...parts)) return null;\n    const fraction = match[7] ? '.' + match[7].slice(0, 3).padEnd(3, '0') : '';\n    const normalizedIso = yearText + '-' + monthText + '-' + dayText + 'T' + hourText + ':' +\n      minuteText + ':' + secondText + fraction + match[8].toUpperCase();\n    const millis = Date.parse(normalizedIso);\n    return Number.isFinite(millis) ? formatResult(millis) : null;\n  }\n\n  match = /^(\\d{4})-(\\d{1,2})-(\\d{1,2})[ T](\\d{1,2}):(\\d{1,2})(?::(\\d{1,2}))?\\s*(AM|PM)?$/i.exec(raw);\n  if (match) {\n    const year = Number(match[1]);\n    const month = Number(match[2]);\n    const day = Number(match[3]);\n    const hour = to24Hour(Number(match[4]), match[7]);\n    const minute = Number(match[5]);\n    const second = Number(match[6] || 0);\n    if (hour === null || !validClock(year, month, day, hour, minute, second)) return null;\n    return formatResult(Date.UTC(year, month - 1, day, hour, minute, second) - IST_OFFSET_MS);\n  }\n\n  match = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})(?:[ ,T]+)(\\d{1,2}):(\\d{1,2})(?::(\\d{1,2}))?\\s*(AM|PM)?$/i.exec(raw);\n  if (!match) return null;\n  // The production Google Sheet locale is US, so slash dates are always M/D/YYYY.\n  const month = Number(match[1]);\n  const day = Number(match[2]);\n  const year = Number(match[3]);\n  const hour = to24Hour(Number(match[4]), match[7]);\n  const minute = Number(match[5]);\n  const second = Number(match[6] || 0);\n  if (hour === null || !validClock(year, month, day, hour, minute, second)) return null;\n  return formatResult(Date.UTC(year, month - 1, day, hour, minute, second) - IST_OFFSET_MS);\n}\n\nfunction latestLiveProducts(rows, nowMillis = Date.now()) {\n  const parsed = [];\n  for (let index = 0; index < rows.length; index += 1) {\n    const row = rows[index] ?? {};\n    const hasAnyValue = ['Timestamp_IST', 'Scrip_Code', 'Product', 'Sell_Rate']\n      .some((column) => text(row[column], 180) !== '');\n    if (!hasAnyValue) continue;\n    const timestamp = parseLiveRateTimestamp(row.Timestamp_IST);\n    if (!timestamp) {\n      throw new Error('LIVE_RATE_TIMESTAMP_INVALID');\n    }\n    parsed.push({ row, rowIndex: index, ...timestamp });\n  }\n  if (!parsed.length) throw new Error('LIVE_RATES_EMPTY');\n\n  const globalNewestMillis = Math.max(...parsed.map((entry) => entry.millis));\n  const age = nowMillis - globalNewestMillis;\n  if (age > LIVE_QUOTE_MAX_AGE_MS || age < -LIVE_QUOTE_FUTURE_TOLERANCE_MS) {\n    throw new Error('LIVE_RATES_STALE');\n  }\n\n  const newestBatch = parsed.filter((entry) => entry.millis === globalNewestMillis);\n  const byScrip = new Map();\n  const batchFingerprints = new Map();\n  const purchasableNameOwners = new Map();\n  for (const entry of newestBatch) {\n    const code = normalizedScripCode(entry.row.Scrip_Code);\n    const productName = text(entry.row.Product, 160).replace(/\\s+/g, ' ');\n    const normalizedProduct = normalizedLiveText(productName, 160);\n    if (!code || !productName) throw new Error('LIVE_RATE_PRODUCT_INVALID');\n    if (NON_PURCHASABLE_LIVE_PRODUCTS.has(normalizedProduct)) continue;\n    const productSizeGrams = explicitProductSizeGrams(productName);\n\n    const latestPrice = Number(entry.row.Sell_Rate);\n    const fingerprint = normalizedProduct + '|' +\n      (Number.isFinite(latestPrice) ? canonicalDecimal(latestPrice) : 'INVALID:' + text(entry.row.Sell_Rate, 80));\n    const priorFingerprint = batchFingerprints.get(code);\n    if (priorFingerprint && priorFingerprint !== fingerprint) {\n      throw new Error('LIVE_RATE_BATCH_CONFLICT');\n    }\n    batchFingerprints.set(code, fingerprint);\n    if (!Number.isFinite(latestPrice) || latestPrice <= 0 || latestPrice > 1000000000000) continue;\n    const nameOwner = purchasableNameOwners.get(normalizedProduct);\n    if (nameOwner && nameOwner !== code) throw new Error('LIVE_PRODUCTS_CONFLICT');\n    purchasableNameOwners.set(normalizedProduct, code);\n    const product = {\n      productKey: productKeyForScrip(code, productName),\n      scripCode: code,\n      productName,\n      ...(productSizeGrams ? { productSizeGrams } : {}),\n      latestPrice: canonicalDecimal(latestPrice),\n      quotedAt: entry.quotedAt,\n      quotedAtIst: entry.quotedAtIst,\n      rowIndex: entry.rowIndex,\n    };\n    const existing = byScrip.get(code);\n    if (existing && (existing.productName !== product.productName ||\n        existing.latestPrice !== product.latestPrice || existing.quotedAt !== product.quotedAt ||\n        existing.quotedAtIst !== product.quotedAtIst)) {\n      throw new Error('LIVE_RATE_BATCH_CONFLICT');\n    }\n    if (!existing) byScrip.set(code, product);\n  }\n  if (!byScrip.size) throw new Error('LIVE_PRODUCTS_EMPTY');\n  return [...byScrip.values()]\n    .sort((left, right) => left.rowIndex - right.rowIndex)\n    .map(({ rowIndex: ignoredRowIndex, ...product }) => product);\n}\n\nfunction sameSheetInstant(left, right) {\n  const leftTimestamp = parseLiveRateTimestamp(left);\n  const rightTimestamp = parseLiveRateTimestamp(right);\n  return Boolean(leftTimestamp && rightTimestamp && leftTimestamp.millis === rightTimestamp.millis);\n}\n\nfunction parseRfc3339UtcMillis(value) {\n  const raw = text(value, 80);\n  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$/.test(raw)) return null;\n  const parsed = parseLiveRateTimestamp(raw);\n  return parsed ? parsed.millis : null;\n}\n\nfunction sameOptionalNumber(left, right) {\n  const leftText = text(left, 40);\n  const rightText = text(right, 40);\n  if (!leftText || !rightText) return !leftText && !rightText;\n  const leftNumber = Number(left);\n  const rightNumber = Number(right);\n  return Number.isFinite(leftNumber) && Number.isFinite(rightNumber) && leftNumber === rightNumber;\n}\n\nfunction wholeGramQuantity(value) {\n  const raw = text(value, 40);\n  if (!/^[1-9]\\d{0,6}$/.test(raw)) return null;\n  const quantity = Number(raw);\n  return Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= 1000000 ? quantity : null;\n}\n\nfunction legacyQuoteQuantityGrams(lotsValue, productName) {\n  const rawLots = text(lotsValue, 40);\n  if (!/^[1-9]\\d{0,3}$/.test(rawLots)) return null;\n  const lots = Number(rawLots);\n  if (!Number.isSafeInteger(lots) || lots < 1 || lots > 1000) return null;\n  const productSizeGrams = explicitProductSizeGrams(productName);\n  if (!productSizeGrams) return null;\n  const grams = lots * productSizeGrams;\n  return Number.isSafeInteger(grams) && grams >= 1 && grams <= 1000000 ? grams : null;\n}\n\nfunction sameStoredRecord(row, expected) {\n  return text(row.Attempt_ID, 100) === expected.Attempt_ID &&\n    text(row.Device_ID, 100) === expected.Device_ID &&\n    Number(row.Sequence) === expected.Sequence &&\n    normalizedIdentity(row.Vendor_ID, 80) === expected.Vendor_ID &&\n    sameSheetInstant(row.Event_Time_IST, expected.Event_Time_IST) &&\n    text(row.Event_Type, 20).toUpperCase() === expected.Event_Type &&\n    text(row.Source, 60) === expected.Source &&\n    normalizedIdentity(row.Order_ID, 100) === expected.Order_ID &&\n    normalizedBusinessText(row.Product, 100) === expected.Product &&\n    text(row.Side, 8).toUpperCase() === 'BUY' &&\n    sameOptionalNumber(row.Quantity, expected.Quantity) &&\n    sameOptionalNumber(row.Rate, expected.Rate) &&\n    sameOptionalNumber(row.Total, expected.Total) &&\n    (!text(row.Quantity_Unit, 12) || text(row.Quantity_Unit, 12).toUpperCase() === expected.Quantity_Unit) &&\n    (!text(row.Binding_ID, 80) || text(row.Binding_ID, 80) === expected.Binding_ID) &&\n    text(row.Quoted_At_IST, 40) === expected.Quoted_At_IST &&\n    normalizedScripCode(row.Scrip_Code) === expected.Scrip_Code &&\n    text(row.Mode, 20).toUpperCase() === expected.Mode &&\n    text(row.Outcome, 40).toUpperCase() === expected.Outcome &&\n    text(row.Error_Message, 300) === expected.Error_Message &&\n    text(row.Page_Path, 120) === expected.Page_Path;\n}\n\nif (JSON.stringify(body).length > 20000) {\n  return fail(413, 'Event is too large.', 'PAYLOAD_TOO_LARGE');\n}\n\nconst authHeader = Object.entries(headers).find(([key]) => key.toLowerCase() === 'authorization')?.[1] ?? '';\nconst match = /^Bearer\\s+(.+)$/i.exec(String(authHeader));\nif (!match) return fail(401, 'Device token is required.', 'TOKEN_REQUIRED');\nconst rawToken = match[1].trim();\nif (rawToken.length < 32 || rawToken.length > 256) {\n  return fail(401, 'Device token is invalid.', 'TOKEN_INVALID');\n}\n\nconst tokenHash = sha256Base64url(rawToken);\nconst bindingMatches = bindings.filter((row) => text(row.Token_Hash, 160) === tokenHash);\nif (bindingMatches.length !== 1) {\n  return fail(bindingMatches.length ? 500 : 401,\n    bindingMatches.length ? 'Device binding is not unique.' : 'Device session is invalid or expired.',\n    bindingMatches.length ? 'DEVICE_STATE_CONFLICT' : 'SESSION_INVALID');\n}\nconst device = bindingMatches[0];\nconst expiresAtMs = Date.parse(device.Expires_At);\nif (!active(device.Active) || !Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now()) {\n  return fail(401, 'Device session is invalid or expired.', 'SESSION_INVALID');\n}\nconst bindingId = text(device.Binding_ID, 80);\nif (!/^bnd_[A-Za-z0-9_-]{20,60}$/.test(bindingId)) {\n  return fail(401, 'Device session must be paired again.', 'SESSION_REPAIR_REQUIRED');\n}\nif (bindings.filter((row) => text(row.Binding_ID, 80) === bindingId).length !== 1) {\n  return fail(500, 'Device binding identity is not unique.', 'DEVICE_STATE_CONFLICT');\n}\nconst vendorId = text(device.Vendor_ID, 80);\nif (!vendorId) {\n  return fail(500, 'Device vendor binding is incomplete.', 'DEVICE_STATE_INVALID');\n}\nconst vendorMatches = vendors.filter((row) =>\n  active(row.Active) && normalizedIdentity(vendorIdFromRow(row), 80) === normalizedIdentity(vendorId, 80));\nif (vendorMatches.length !== 1 || !text(vendorMatches[0].Vendor_Name, 100)) {\n  return fail(500, 'Bound vendor data is missing or ambiguous.',\n    vendorMatches.length > 1 ? 'VENDOR_STATE_CONFLICT' : 'VENDOR_STATE_INVALID');\n}\nconst vendorName = text(vendorMatches[0].Vendor_Name, 100);\n\nconst storedSequence = Number(device.Last_Sequence ?? 0);\nif (!Number.isSafeInteger(storedSequence) || storedSequence < 0) {\n  return fail(500, 'Stored device sequence is invalid.', 'DEVICE_STATE_INVALID');\n}\nlet lastSequence = storedSequence;\nfor (const row of ledger) {\n  const rowBindingId = text(row.Binding_ID, 80);\n  const isExactBindingRow = rowBindingId ? rowBindingId === bindingId :\n    (storedSequence > 0 && text(row.Device_ID, 100) === text(device.Device_ID, 100) &&\n      normalizedIdentity(row.Vendor_ID, 80) === normalizedIdentity(vendorId, 80));\n  if (!isExactBindingRow) continue;\n  const ledgerSequence = Number(row.Sequence);\n  if (!Number.isSafeInteger(ledgerSequence) || ledgerSequence <= 0) {\n    return fail(500, 'Recorded device sequence is invalid.', 'LEDGER_STATE_INVALID', lastSequence);\n  }\n  lastSequence = Math.max(lastSequence, ledgerSequence);\n}\n\nconst signature = text(body.signature, 300);\nconst { signature: ignoredSignature, ...envelope } = body;\nconst source = text(envelope.source, 60);\nconst trade = envelope.trade ?? {};\nconst attempt = envelope.attempt ?? {};\nconst sequence = envelope.sequence;\nconst eventId = text(envelope.eventId, 100);\n\nif (envelope.schemaVersion !== 1 || !/^evt_[A-Za-z0-9_-]{8,80}$/.test(eventId)) {\n  return fail(400, 'Event format is invalid.', 'EVENT_FORMAT_INVALID', lastSequence);\n}\nconst envelopeVendorCode = text(envelope.vendorCode, 80);\nif (text(envelope.deviceId, 100) !== text(device.Device_ID, 100) ||\n    normalizedIdentity(envelope.vendorId, 80) !== normalizedIdentity(vendorId, 80) ||\n    (envelopeVendorCode && normalizedIdentity(envelopeVendorCode, 80) !== normalizedIdentity(vendorId, 80))) {\n  return fail(403, 'Event identity does not match this device.', 'IDENTITY_MISMATCH', lastSequence, eventId);\n}\n\nlet signatureValid = false;\ntry {\n  const jwk = typeof device.Public_Key_JWK === 'string'\n    ? JSON.parse(device.Public_Key_JWK)\n    : device.Public_Key_JWK;\n  signatureValid = verifyP256Sha256Raw(jwk, signature, canonicalJson(envelope));\n} catch {\n  signatureValid = false;\n}\nif (!signatureValid) {\n  return fail(401, 'Event signature could not be verified.', 'SIGNATURE_INVALID', lastSequence, eventId);\n}\n\nconst liveSources = [\n  'ARIHANT_PENDING_DOM',\n  'ARIHANT_TRADES_DOM',\n  'ARIHANT_ANDROID_PENDING_DOM',\n  'ARIHANT_ANDROID_TRADES_DOM',\n  'SUNAAR_PHONE_MANUAL',\n];\nconst isAndroidAttempt = source === 'ARIHANT_ANDROID_BUY_ATTEMPT';\nconst isChromeAttempt = source === 'ARIHANT_CHROME_BUY_ATTEMPT';\nconst isAttempt = isAndroidAttempt || isChromeAttempt;\nconst isAndroidQuote = source === 'SUNAAR_ANDROID_QUOTE';\nconst isConfirmed = liveSources.includes(source);\nconst isPhoneManual = source === 'SUNAAR_PHONE_MANUAL';\nconst isAndroidPending = source === 'ARIHANT_ANDROID_PENDING_DOM';\nconst isAndroidTrades = source === 'ARIHANT_ANDROID_TRADES_DOM';\nconst isAndroidEvent = isAndroidPending || isAndroidTrades || isAndroidAttempt || isAndroidQuote;\nif (!isAttempt && !isConfirmed && !isAndroidQuote) {\n  return fail(422, 'Event source is not supported.', 'SOURCE_UNSUPPORTED', lastSequence, eventId);\n}\nif (isAndroidEvent && (!versionText(envelope.parserVersion) || !versionText(envelope.extensionVersion))) {\n  return fail(422, 'Android capture version metadata is invalid.', 'ANDROID_VERSION_INVALID', lastSequence, eventId);\n}\nif (isChromeAttempt && !versionText(envelope.extensionVersion)) {\n  return fail(422, 'Chrome capture version metadata is invalid.', 'CHROME_VERSION_INVALID', lastSequence, eventId);\n}\n\nlet record;\nif (isAndroidQuote) {\n  const attemptId = text(attempt.attemptId, 100);\n  const productKey = text(attempt.productKey, 140);\n  const scripCode = normalizedScripCode(attempt.scripCode);\n  const attemptedAtMillis = parseRfc3339UtcMillis(envelope.attemptedAt);\n  const capturedAtMillis = parseRfc3339UtcMillis(envelope.capturedAt);\n  const eventTime = attemptedAtMillis === null ? '' : ist(attemptedAtMillis);\n  const rawQuantity = text(attempt.quantity, 40);\n  const rawQuantityGrams = text(attempt.quantityGrams, 40);\n  const quantityUnit = text(attempt.quantityUnit, 12).toUpperCase();\n  const isExplicitGramQuote = Boolean(rawQuantityGrams || quantityUnit);\n  const quantity = Number(rawQuantity);\n  const explicitQuantityGrams = wholeGramQuantity(rawQuantityGrams);\n  if (!/^att_[A-Za-z0-9_-]{8,80}$/.test(attemptId)) {\n    return fail(422, 'Quote identity is invalid.', 'ATTEMPT_ID_INVALID', lastSequence, eventId);\n  }\n  if (text(attempt.status, 30).toUpperCase() !== 'QUOTE_SUBMITTED' ||\n      text(attempt.mode, 20).toUpperCase() !== 'INTENT' ||\n      text(attempt.side, 8).toUpperCase() !== 'BUY') {\n    return fail(422, 'Quote intent format is invalid.', 'QUOTE_FORMAT_INVALID', lastSequence, eventId);\n  }\n  const expectedProductPrefix = 'ARIHANT:' + scripCode + ':';\n  if (!scripCode || !productKey.startsWith(expectedProductPrefix) ||\n      !/^[A-Za-z0-9_-]{12}$/.test(productKey.slice(expectedProductPrefix.length)) ||\n      productKey.length !== expectedProductPrefix.length + 12) {\n    return fail(422, 'Selected live product is invalid.', 'PRODUCT_KEY_INVALID', lastSequence, eventId);\n  }\n  if (isExplicitGramQuote) {\n    if (quantityUnit !== 'GM' || explicitQuantityGrams === null ||\n        wholeGramQuantity(rawQuantity) !== explicitQuantityGrams) {\n      return fail(422, 'Quantity and quantityGrams must be matching whole grams from 1 to 1000000.',\n        'QUOTE_QUANTITY_INVALID', lastSequence, eventId);\n    }\n  } else if (!/^[1-9]\\d{0,3}$/.test(rawQuantity) ||\n      !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 1000) {\n    return fail(422, 'Legacy quote quantity must be whole lots from 1 to 1000.',\n      'QUOTE_QUANTITY_INVALID', lastSequence, eventId);\n  }\n  if (!eventTime || capturedAtMillis === null) {\n    return fail(422, 'Quote submit and capture times must be RFC3339 UTC.',\n      'ATTEMPT_TIME_INVALID', lastSequence, eventId);\n  }\n\n  const priorQuoteEvents = ledger.filter((row) => text(row.Event_ID, 100) === eventId);\n  if (priorQuoteEvents.length) {\n    if (priorQuoteEvents.length !== 1) {\n      return fail(422, 'This event ID is already ambiguous.', 'EVENT_ID_CONFLICT', lastSequence, eventId);\n    }\n    const stored = priorQuoteEvents[0];\n    const storedProduct = text(stored.Product, 160).replace(/\\s+/g, ' ');\n    const storedQuantity = Number(stored.Quantity);\n    const storedRate = Number(stored.Rate);\n    const storedQuotedAt = parseLiveRateTimestamp(stored.Quoted_At_IST);\n    const expectedStoredQuantityGrams = isExplicitGramQuote\n      ? explicitQuantityGrams\n      : legacyQuoteQuantityGrams(rawQuantity, storedProduct);\n    const storedQuantityUnit = text(stored.Quantity_Unit, 12).toUpperCase();\n    const storedQuantityMatches = expectedStoredQuantityGrams !== null &&\n      Number.isSafeInteger(storedQuantity) &&\n      (storedQuantity === expectedStoredQuantityGrams ||\n        (!isExplicitGramQuote && !storedQuantityUnit && storedQuantity === quantity));\n    const exactRetry =\n      normalizedIdentity(stored.Vendor_ID, 80) === normalizedIdentity(vendorId, 80) &&\n      text(stored.Device_ID, 100) === text(device.Device_ID, 100) &&\n      (!text(stored.Binding_ID, 80) || text(stored.Binding_ID, 80) === bindingId) &&\n      Number(stored.Sequence) === sequence &&\n      text(stored.Source, 60) === 'SUNAAR_ANDROID_QUOTE' &&\n      text(stored.Attempt_ID, 100) === attemptId &&\n      sameSheetInstant(stored.Event_Time_IST, eventTime) &&\n      storedQuantityMatches &&\n      (!storedQuantityUnit || storedQuantityUnit === 'GM') &&\n      normalizedScripCode(stored.Scrip_Code) === scripCode &&\n      Boolean(storedProduct) && productKeyForScrip(scripCode, storedProduct) === productKey &&\n      text(stored.Side, 8).toUpperCase() === 'BUY' &&\n      text(stored.Event_Type, 30).toUpperCase() === 'QUOTE_SUBMITTED' &&\n      text(stored.Mode, 20).toUpperCase() === 'INTENT' &&\n      text(stored.Outcome, 30).toUpperCase() === 'QUOTE_SUBMITTED' &&\n      text(stored.Page_Path, 120) === '/sunaar/purchase-intent' &&\n      text(stored.Signature_Status, 30).toUpperCase() === 'VERIFIED' &&\n      Number.isFinite(storedRate) && storedRate > 0 && storedRate <= 1000000000000 &&\n      Boolean(storedQuotedAt);\n    if (!exactRetry) {\n      return fail(422, 'This event ID is already used by different data.',\n        'EVENT_ID_CONFLICT', lastSequence, eventId);\n    }\n    return [{ json: {\n      accepted: true,\n      duplicate: true,\n      idempotentRetry: true,\n      statusCode: 200,\n      code: 'QUOTE_RECORDED',\n      message: 'Quote was already recorded.',\n      lastSequence,\n      Event_ID: sheetText(eventId, 100),\n      Attempt_ID: sheetText(attemptId, 100),\n      Product_Key: productKey,\n      Product: sheetText(storedProduct, 160),\n      Quantity: expectedStoredQuantityGrams,\n      Response_Quantity: quantity,\n      Quantity_Grams: expectedStoredQuantityGrams,\n      Quantity_Unit: 'GM',\n      Rate: storedRate,\n      Quoted_At_IST: storedQuotedAt.quotedAtIst,\n      Quoted_At_UTC: storedQuotedAt.quotedAt,\n      Server_Time_UTC: new Date().toISOString(),\n      Scrip_Code: scripCode,\n      Source: 'SUNAAR_ANDROID_QUOTE',\n      Sync_Status: 'QUOTE_RECORDED',\n    } }];\n  }\n\n  const quoteNowMillis = Date.now();\n  const quoteTimes = [attemptedAtMillis, capturedAtMillis];\n  if (quoteTimes.some((timestamp) =>\n    quoteNowMillis - timestamp > 5 * 60 * 1000 || timestamp - quoteNowMillis > 60 * 1000)) {\n    return fail(409, 'Quote event is outside the allowed five-minute window.',\n      'QUOTE_EVENT_STALE', lastSequence, eventId);\n  }\n\n  let products;\n  try {\n    products = latestLiveProducts(liveRates);\n  } catch (error) {\n    const liveCode = text(error?.message, 80);\n    const unavailable = ['LIVE_RATES_EMPTY', 'LIVE_RATES_STALE', 'LIVE_PRODUCTS_EMPTY'].includes(liveCode);\n    return fail(unavailable ? 503 : 500,\n      unavailable ? 'Live quote is temporarily unavailable.' : 'Live quote data is invalid.',\n      liveCode || 'LIVE_RATE_STATE_INVALID', lastSequence, eventId);\n  }\n  const quoteMatches = products.filter((product) =>\n    product.productKey === productKey && product.scripCode === scripCode);\n  if (quoteMatches.length !== 1) {\n    const rolled = products.some((product) => product.scripCode === scripCode);\n    return fail(rolled ? 409 : 422,\n      rolled ? 'Selected product contract has rolled. Refresh live products.'\n        : 'Selected product is not available in the newest live batch.',\n      rolled ? 'PRODUCT_ROLLED' : 'PRODUCT_NOT_AVAILABLE', lastSequence, eventId);\n  }\n  const quote = quoteMatches[0];\n  const quantityGrams = isExplicitGramQuote\n    ? explicitQuantityGrams\n    : legacyQuoteQuantityGrams(rawQuantity, quote.productName);\n  if (quantityGrams === null) {\n    return fail(422, 'Legacy quote quantity cannot be converted safely to grams.',\n      'QUOTE_PRODUCT_SIZE_INVALID', lastSequence, eventId);\n  }\n  record = {\n    Attempt_ID: sheetText(attemptId, 100),\n    Event_Time_IST: eventTime,\n    Event_Type: 'QUOTE_SUBMITTED',\n    Order_ID: '',\n    Product: sheetText(quote.productName, 160),\n    Side: 'BUY',\n    Quantity: quantityGrams,\n    Response_Quantity: quantity,\n    Quantity_Grams: quantityGrams,\n    Quantity_Unit: 'GM',\n    Rate: Number(quote.latestPrice),\n    Total: '',\n    Quoted_At_IST: quote.quotedAtIst,\n    Quoted_At_UTC: quote.quotedAt,\n    Product_Key: quote.productKey,\n    Scrip_Code: quote.scripCode,\n    Mode: 'INTENT',\n    Outcome: 'QUOTE_SUBMITTED',\n    Error_Message: '',\n    Page_Path: '/sunaar/purchase-intent',\n  };\n} else if (isAttempt) {\n  const attemptId = text(attempt.attemptId, 100);\n  const outcome = text(attempt.status, 20).toUpperCase();\n  const mode = text(attempt.mode, 20).toUpperCase();\n  const product = text(attempt.symbol, 100) || text(attempt.scripCode, 100);\n  const eventTime = ist(envelope.attemptedAt);\n  const rawQuantity = text(attempt.quantity, 40);\n  const rawQuantityGrams = text(attempt.quantityGrams, 40);\n  const quantityUnit = text(attempt.quantityUnit, 12).toUpperCase();\n  const hasExplicitGramQuantity = Boolean(rawQuantityGrams || quantityUnit);\n  const rawRate = text(attempt.quotedPrice, 40);\n  const rawTotal = text(attempt.total, 40);\n  const quantity = rawQuantity ? Number(rawQuantity) : '';\n  const rate = rawRate ? Number(rawRate) : '';\n  const total = rawTotal ? Number(rawTotal) : '';\n  const clientError = text(attempt.errorMessage, 300);\n  if (!/^att_[A-Za-z0-9_-]{8,80}$/.test(attemptId)) {\n    return fail(422, 'Attempt identity is invalid.', 'ATTEMPT_ID_INVALID', lastSequence, eventId);\n  }\n  if (text(attempt.side, 8).toUpperCase() !== 'BUY') {\n    return fail(422, 'Only BUY attempts are accepted.', 'SIDE_NOT_BUY', lastSequence, eventId);\n  }\n  if (!['MARKET', 'PENDING'].includes(mode)) {\n    return fail(422, 'Attempt mode is invalid.', 'ATTEMPT_MODE_INVALID', lastSequence, eventId);\n  }\n  if (!['ATTEMPTED', 'ERROR', 'CONFIRMED'].includes(outcome)) {\n    return fail(422, 'Attempt outcome is invalid.', 'ATTEMPT_OUTCOME_INVALID', lastSequence, eventId);\n  }\n  if (!eventTime) {\n    return fail(422, 'Attempt time is invalid.', 'ATTEMPT_TIME_INVALID', lastSequence, eventId);\n  }\n  if (hasExplicitGramQuantity &&\n      (quantityUnit !== 'GM' || wholeGramQuantity(rawQuantity) === null ||\n        wholeGramQuantity(rawQuantity) !== wholeGramQuantity(rawQuantityGrams))) {\n    return fail(422, 'Attempt gram quantity fields do not match.',\n      'ATTEMPT_VALUE_INVALID', lastSequence, eventId);\n  }\n  if ((rawQuantity && (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1000000)) ||\n      (rawRate && (!Number.isFinite(rate) || rate <= 0 || rate > 1000000000000)) ||\n      (rawTotal && (!Number.isFinite(total) || total <= 0 || total > 1000000000000000000))) {\n    return fail(422, 'Attempt quantity, rate or total is invalid.', 'ATTEMPT_VALUE_INVALID', lastSequence, eventId);\n  }\n  if (outcome === 'ERROR' && !clientError) {\n    return fail(422, 'An error attempt requires an error message.', 'ATTEMPT_ERROR_REQUIRED', lastSequence, eventId);\n  }\n  const ledgerSource = text(attempt.ledgerSource, 60);\n  const orderId = text(attempt.orderId, 100);\n  const confirmedPagePath = ledgerSource === 'ARIHANT_PENDING_DOM' ? '/www/Orders.htm'\n    : (ledgerSource === 'ARIHANT_TRADES_DOM' ? '/www/Trades.htm' : '');\n  if (outcome === 'CONFIRMED' && (!confirmedPagePath || (ledgerSource === 'ARIHANT_PENDING_DOM' && !orderId))) {\n    return fail(422, 'Confirmed attempt provenance is invalid.', 'ATTEMPT_CONFIRMATION_INVALID', lastSequence, eventId);\n  }\n  record = {\n    Attempt_ID: sheetText(attemptId, 100),\n    Event_Time_IST: eventTime,\n    Event_Type: outcome === 'ERROR' ? 'ERROR' : (outcome === 'CONFIRMED' ? 'CONFIRMED' : 'ATTEMPT'),\n    Order_ID: outcome === 'CONFIRMED' ? sheetText(orderId, 100) : '',\n    Product: sheetText(product, 100),\n    Side: 'BUY',\n    Quantity: quantity,\n    Quantity_Unit: rawQuantity ? 'GM' : '',\n    Rate: rate,\n    Total: total,\n    Quoted_At_IST: '',\n    Quoted_At_UTC: '',\n    Product_Key: '',\n    Scrip_Code: '',\n    Mode: mode,\n    Outcome: outcome,\n    Error_Message: outcome === 'ERROR' ? sheetText(clientError, 300) : '',\n    Page_Path: outcome === 'CONFIRMED' ? confirmedPagePath : '/www/BuySell.htm',\n  };\n} else {\n  if (text(trade.side, 8).toUpperCase() !== 'BUY') {\n    return fail(422, 'Only BUY events are accepted.', 'SIDE_NOT_BUY', lastSequence, eventId);\n  }\n  if (isAndroidPending && !text(trade.orderId, 100)) {\n    return fail(422, 'Android pending orders require an order ID.', 'ANDROID_ORDER_REQUIRED', lastSequence, eventId);\n  }\n  if (isPhoneManual && (!text(trade.orderId, 100) || !text(trade.symbol, 100))) {\n    return fail(422, 'Phone orders require an order ID and product.', 'MOBILE_ORDER_REQUIRED', lastSequence, eventId);\n  }\n  const rawQuantity = text(trade.quantity, 40);\n  const rawQuantityGrams = text(trade.quantityGrams, 40);\n  const quantityUnit = text(trade.quantityUnit, 12).toUpperCase();\n  const hasExplicitGramQuantity = Boolean(rawQuantityGrams || quantityUnit);\n  const quantity = Number(rawQuantity);\n  const rate = Number(trade.price);\n  const total = quantity * rate;\n  const eventTime = ist(envelope.capturedAt || envelope.attemptedAt);\n  if (hasExplicitGramQuantity &&\n      (quantityUnit !== 'GM' || wholeGramQuantity(rawQuantity) === null ||\n        wholeGramQuantity(rawQuantity) !== wholeGramQuantity(rawQuantityGrams))) {\n    return fail(422, 'Confirmed gram quantity fields do not match.',\n      'ORDER_VALUE_INVALID', lastSequence, eventId);\n  }\n  if (!eventTime || !Number.isFinite(quantity) || quantity <= 0 || quantity > 1000000 ||\n      !Number.isFinite(rate) || rate <= 0 || rate > 1000000000000 || !Number.isFinite(total)) {\n    return fail(422, 'Confirmed order values or time are invalid.', 'ORDER_VALUE_INVALID', lastSequence, eventId);\n  }\n  const outcome = isPhoneManual ? 'VENDOR_REPORTED'\n    : (isAndroidPending ? 'PENDING'\n      : (isAndroidTrades ? 'TRADE' : text(trade.status, 40).toUpperCase()));\n  const mode = isPhoneManual ? 'MANUAL'\n    : (isAndroidPending ? 'PENDING'\n      : (isAndroidTrades ? 'MARKET' : (text(trade.mode, 20).toUpperCase() === 'PENDING' ? 'PENDING' : 'MARKET')));\n  const pagePath = isPhoneManual ? '/mobile/order-entry'\n    : (isAndroidPending ? '/www/Orders.htm'\n      : (isAndroidTrades ? '/www/Trades.htm' : sheetText(envelope.pagePath, 120)));\n  record = {\n    Attempt_ID: '',\n    Event_Time_IST: eventTime,\n    Event_Type: 'CONFIRMED',\n    Order_ID: sheetText(trade.orderId, 100),\n    Product: sheetText(trade.symbol, 100),\n    Side: 'BUY',\n    Quantity: quantity,\n    Quantity_Unit: 'GM',\n    Rate: rate,\n    Total: Number(total.toFixed(4)),\n    Quoted_At_IST: '',\n    Quoted_At_UTC: '',\n    Product_Key: '',\n    Scrip_Code: '',\n    Mode: mode,\n    Outcome: sheetText(outcome || 'CONFIRMED', 40),\n    Error_Message: '',\n    Page_Path: pagePath,\n  };\n}\n\nconst expected = {\n  Attempt_ID: text(record.Attempt_ID, 100),\n  Device_ID: text(device.Device_ID, 100),\n  Sequence: sequence,\n  Vendor_ID: normalizedIdentity(vendorId, 80),\n  Event_Time_IST: record.Event_Time_IST,\n  Event_Type: record.Event_Type,\n  Source: source,\n  Order_ID: normalizedIdentity(record.Order_ID, 100),\n  Product: normalizedBusinessText(record.Product, 100),\n  Quantity: record.Quantity,\n  Quantity_Unit: text(record.Quantity_Unit, 12).toUpperCase(),\n  Binding_ID: bindingId,\n  Rate: record.Rate,\n  Total: record.Total,\n  Quoted_At_IST: text(record.Quoted_At_IST, 40),\n  Scrip_Code: normalizedScripCode(record.Scrip_Code),\n  Mode: text(record.Mode, 20).toUpperCase(),\n  Outcome: text(record.Outcome, 40).toUpperCase(),\n  Error_Message: text(record.Error_Message, 300),\n  Page_Path: text(record.Page_Path, 120),\n};\nconst eventMatches = ledger.filter((row) => text(row.Event_ID, 100) === eventId);\nif (eventMatches.length) {\n  if (eventMatches.length !== 1 || !sameStoredRecord(eventMatches[0], expected)) {\n    return fail(422, 'This event ID is already used by different data.', 'EVENT_ID_CONFLICT', lastSequence, eventId);\n  }\n  return [{ json: {\n    accepted: true,\n    duplicate: true,\n    statusCode: 409,\n    code: 'EVENT_DUPLICATE',\n    message: 'Event is already recorded.',\n    Event_ID: sheetText(eventId, 100),\n    Sync_Status: 'DUPLICATE',\n    lastSequence,\n  } }];\n}\n\nif (typeof sequence !== 'number' || !Number.isSafeInteger(sequence) || sequence <= 0 || sequence <= lastSequence) {\n  return fail(409, 'Sequence conflicts with the latest recorded device event.', 'SEQUENCE_CONFLICT', lastSequence, eventId);\n}\n\nconst receivedAt = new Date();\nconst syncStatus = isAndroidQuote ? 'QUOTE_RECORDED' : (isAttempt ? 'ATTEMPT_REPORTED' : 'REPORTED');\nreturn [{ json: {\n  accepted: true,\n  duplicate: false,\n  statusCode: 200,\n  code: isAndroidQuote ? 'QUOTE_RECORDED'\n    : (record.Event_Type === 'ERROR' ? 'ERROR_REPORTED'\n      : (record.Event_Type === 'ATTEMPT' ? 'ATTEMPT_REPORTED' : 'CONFIRMED_REPORTED')),\n  lastSequence: sequence,\n  Event_Time_IST: record.Event_Time_IST,\n  Vendor_Name: sheetText(vendorName, 100),\n  Product: record.Product,\n  Side: record.Side,\n  Quantity: record.Quantity,\n  Response_Quantity: record.Response_Quantity ?? record.Quantity,\n  Quantity_Grams: record.Quantity_Grams ?? (record.Quantity_Unit === 'GM' ? record.Quantity : ''),\n  Quantity_Unit: record.Quantity_Unit,\n  Rate: record.Rate,\n  Total: record.Total,\n  Quoted_At_IST: record.Quoted_At_IST,\n  Quoted_At_UTC: record.Quoted_At_UTC,\n  Server_Time_UTC: receivedAt.toISOString(),\n  Product_Key: record.Product_Key,\n  Scrip_Code: record.Scrip_Code,\n  Outcome: record.Outcome,\n  Error_Message: record.Error_Message,\n  Received_At_IST: ist(receivedAt),\n  Event_Type: record.Event_Type,\n  Mode: record.Mode,\n  Order_ID: record.Order_ID,\n  Event_ID: sheetText(eventId, 100),\n  Attempt_ID: record.Attempt_ID,\n  Device_ID: sheetText(device.Device_ID, 100),\n  Binding_ID: bindingId,\n  Sequence: sequence,\n  Vendor_ID: sheetText(vendorId, 80),\n  Source: source,\n  Page_Path: record.Page_Path,\n  Signature_Status: 'VERIFIED',\n  Sync_Status: syncStatus,\n  Token_Hash: text(device.Token_Hash, 160),\n  Expires_At: text(device.Expires_At, 80),\n  Active: device.Active,\n  Last_Sequence: sequence,\n  Paired_At: text(device.Paired_At, 80),\n  Last_Seen_At: receivedAt.toISOString(),\n  Public_Key_JWK: device.Public_Key_JWK,\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -370,
+        360
+      ],
+      "id": "d9b588a2-e487-4be4-9791-b2566c1bd4e2",
+      "name": "Verify Signed Order Event"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "event-ok",
+              "leftValue": "={{ $json.accepted }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -130,
+        360
+      ],
+      "id": "c08da99a-17d2-426a-a6a1-d9d5bbfe5c2a",
+      "name": "Event Accepted?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "event-duplicate",
+              "leftValue": "={{ $json.duplicate }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        130,
+        280
+      ],
+      "id": "41950c04-5385-42c2-9682-f1a783f36cd0",
+      "name": "Duplicate Event?"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g",
+          "mode": "id",
+          "cachedResultName": "Arihant Goldybike Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Vendor_Attempts",
+          "mode": "name",
+          "cachedResultName": "Vendor_Attempts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Event_Time_IST": "={{ $('Verify Signed Order Event').first().json.Event_Time_IST }}",
+            "Vendor_Name": "={{ $('Verify Signed Order Event').first().json.Vendor_Name }}",
+            "Product": "={{ $('Verify Signed Order Event').first().json.Product }}",
+            "Side": "={{ $('Verify Signed Order Event').first().json.Side }}",
+            "Quantity": "={{ $('Verify Signed Order Event').first().json.Quantity }}",
+            "Rate": "={{ $('Verify Signed Order Event').first().json.Rate }}",
+            "Total": "={{ $('Verify Signed Order Event').first().json.Total }}",
+            "Outcome": "={{ $('Verify Signed Order Event').first().json.Outcome }}",
+            "Error_Message": "={{ $('Verify Signed Order Event').first().json.Error_Message }}",
+            "Received_At_IST": "={{ $('Verify Signed Order Event').first().json.Received_At_IST }}",
+            "Event_Type": "={{ $('Verify Signed Order Event').first().json.Event_Type }}",
+            "Mode": "={{ $('Verify Signed Order Event').first().json.Mode }}",
+            "Order_ID": "={{ $('Verify Signed Order Event').first().json.Order_ID }}",
+            "Event_ID": "={{ $('Verify Signed Order Event').first().json.Event_ID }}",
+            "Attempt_ID": "={{ $('Verify Signed Order Event').first().json.Attempt_ID }}",
+            "Device_ID": "={{ $('Verify Signed Order Event').first().json.Device_ID }}",
+            "Sequence": "={{ $('Verify Signed Order Event').first().json.Sequence }}",
+            "Vendor_ID": "={{ $('Verify Signed Order Event').first().json.Vendor_ID }}",
+            "Source": "={{ $('Verify Signed Order Event').first().json.Source }}",
+            "Page_Path": "={{ $('Verify Signed Order Event').first().json.Page_Path }}",
+            "Signature_Status": "={{ $('Verify Signed Order Event').first().json.Signature_Status }}",
+            "Sync_Status": "={{ $('Verify Signed Order Event').first().json.Sync_Status }}",
+            "Quoted_At_IST": "={{ $('Verify Signed Order Event').first().json.Quoted_At_IST }}",
+            "Scrip_Code": "={{ $('Verify Signed Order Event').first().json.Scrip_Code }}",
+            "Quantity_Unit": "={{ $('Verify Signed Order Event').first().json.Quantity_Unit }}",
+            "Binding_ID": "={{ $('Verify Signed Order Event').first().json.Binding_ID }}"
+          },
+          "matchingColumns": [
+            "Event_ID"
+          ],
+          "schema": [
+            {
+              "id": "Event_Time_IST",
+              "displayName": "Event_Time_IST",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Vendor_Name",
+              "displayName": "Vendor_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Product",
+              "displayName": "Product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Side",
+              "displayName": "Side",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Rate",
+              "displayName": "Rate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Total",
+              "displayName": "Total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Outcome",
+              "displayName": "Outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Error_Message",
+              "displayName": "Error_Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Received_At_IST",
+              "displayName": "Received_At_IST",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Event_Type",
+              "displayName": "Event_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Mode",
+              "displayName": "Mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Order_ID",
+              "displayName": "Order_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Event_ID",
+              "displayName": "Event_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Attempt_ID",
+              "displayName": "Attempt_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Device_ID",
+              "displayName": "Device_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Sequence",
+              "displayName": "Sequence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Vendor_ID",
+              "displayName": "Vendor_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Page_Path",
+              "displayName": "Page_Path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Signature_Status",
+              "displayName": "Signature_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Sync_Status",
+              "displayName": "Sync_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Quoted_At_IST",
+              "displayName": "Quoted_At_IST",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Scrip_Code",
+              "displayName": "Scrip_Code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Quantity_Unit",
+              "displayName": "Quantity_Unit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Binding_ID",
+              "displayName": "Binding_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        390,
+        430
+      ],
+      "id": "38685436-08b8-4edc-971f-c010f9c0a5c2",
+      "name": "Upsert Vendor Attempt"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g",
+          "mode": "id",
+          "cachedResultName": "Arihant Goldybike Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "_Device_Bindings",
+          "mode": "name",
+          "cachedResultName": "_Device_Bindings",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nfsp6ALl8FKYBW1PHeXwQi0jghja3nO6O9bBPjgoV7g/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Token_Hash": "={{ $('Verify Signed Order Event').first().json.Token_Hash }}",
+            "Vendor_ID": "={{ $('Verify Signed Order Event').first().json.Vendor_ID }}",
+            "Device_ID": "={{ $('Verify Signed Order Event').first().json.Device_ID }}",
+            "Public_Key_JWK": "={{ $('Verify Signed Order Event').first().json.Public_Key_JWK }}",
+            "Expires_At": "={{ $('Verify Signed Order Event').first().json.Expires_At }}",
+            "Active": "={{ $('Verify Signed Order Event').first().json.Active }}",
+            "Last_Sequence": "={{ $('Verify Signed Order Event').first().json.Last_Sequence }}",
+            "Paired_At": "={{ $('Verify Signed Order Event').first().json.Paired_At }}",
+            "Last_Seen_At": "={{ $('Verify Signed Order Event').first().json.Last_Seen_At }}",
+            "Binding_ID": "={{ $('Verify Signed Order Event').first().json.Binding_ID }}"
+          },
+          "matchingColumns": [
+            "Binding_ID"
+          ],
+          "schema": [
+            {
+              "id": "Token_Hash",
+              "displayName": "Token_Hash",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Vendor_ID",
+              "displayName": "Vendor_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Device_ID",
+              "displayName": "Device_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Public_Key_JWK",
+              "displayName": "Public_Key_JWK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Expires_At",
+              "displayName": "Expires_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Active",
+              "displayName": "Active",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Last_Sequence",
+              "displayName": "Last_Sequence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Paired_At",
+              "displayName": "Paired_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Last_Seen_At",
+              "displayName": "Last_Seen_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Binding_ID",
+              "displayName": "Binding_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        650,
+        430
+      ],
+      "id": "a3cd7a29-7964-4ad7-a44f-24cf7143866f",
+      "name": "Update Device Sequence"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $('Verify Signed Order Event').first().json.Source === 'SUNAAR_ANDROID_QUOTE' ? { status: 'QUOTE_RECORDED', eventId: $('Verify Signed Order Event').first().json.Event_ID, attemptId: $('Verify Signed Order Event').first().json.Attempt_ID, productKey: $('Verify Signed Order Event').first().json.Product_Key, productName: $('Verify Signed Order Event').first().json.Product, quantity: String($('Verify Signed Order Event').first().json.Response_Quantity), quantityGrams: String($('Verify Signed Order Event').first().json.Quantity_Grams), quantityUnit: $('Verify Signed Order Event').first().json.Quantity_Unit, quotedPrice: String($('Verify Signed Order Event').first().json.Rate), quotedAt: $('Verify Signed Order Event').first().json.Quoted_At_UTC, serverTime: $('Verify Signed Order Event').first().json.Server_Time_UTC } : { status: $('Verify Signed Order Event').first().json.Sync_Status, eventId: $('Verify Signed Order Event').first().json.Event_ID, code: $('Verify Signed Order Event').first().json.code, duplicate: false, lastSequence: $('Verify Signed Order Event').first().json.lastSequence } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        910,
+        430
+      ],
+      "id": "ab41c2e0-a11a-46aa-9cb1-0eb489427558",
+      "name": "Respond Event Success"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $('Verify Signed Order Event').first().json.Source === 'SUNAAR_ANDROID_QUOTE' ? { status: 'QUOTE_RECORDED', eventId: $('Verify Signed Order Event').first().json.Event_ID, attemptId: $('Verify Signed Order Event').first().json.Attempt_ID, productKey: $('Verify Signed Order Event').first().json.Product_Key, productName: $('Verify Signed Order Event').first().json.Product, quantity: String($('Verify Signed Order Event').first().json.Response_Quantity), quantityGrams: String($('Verify Signed Order Event').first().json.Quantity_Grams), quantityUnit: $('Verify Signed Order Event').first().json.Quantity_Unit, quotedPrice: String($('Verify Signed Order Event').first().json.Rate), quotedAt: $('Verify Signed Order Event').first().json.Quoted_At_UTC, serverTime: $('Verify Signed Order Event').first().json.Server_Time_UTC, duplicate: true } : { code: $('Verify Signed Order Event').first().json.code, eventId: $('Verify Signed Order Event').first().json.Event_ID, message: $('Verify Signed Order Event').first().json.message, duplicate: true, lastSequence: $('Verify Signed Order Event').first().json.lastSequence } }}",
+        "options": {
+          "responseCode": "={{ $('Verify Signed Order Event').first().json.Source === 'SUNAAR_ANDROID_QUOTE' ? 200 : 409 }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        390,
+        220
+      ],
+      "id": "13a05b2c-d01e-4e4e-b04b-a134d6160e8c",
+      "name": "Respond Event Duplicate"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { message: $json.message, code: $json.code, eventId: $json.Event_ID || null, lastSequence: $json.lastSequence } }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        130,
+        560
+      ],
+      "id": "9bed6535-d37d-4637-9cd1-8b6f9f792b80",
+      "name": "Respond Event Error"
+    },
+    {
+      "parameters": {
+        "content": "## Sunaar – minimal secure collector v10\n\n- Existing paths stay unchanged: `/webhook/sunaar-bullion-auth` and `/webhook/sunaar-bullion-events`.\n- `LIST_VENDORS` is public and reads the active `Vendors` rows on every call.\n- A new P-256 device may self-enroll to one selected active vendor; Device_ID is derived from the public key and becomes vendor-locked.\n- Possession of the APK therefore permits selecting an active vendor. Deactivate a vendor or its exact device binding to revoke access.\n- Reinstalling creates a new key-derived Device_ID and a new unique Binding_ID; no approval row is required.\n- Tokens are hashed, expiring and bound to one vendor, device, key and Binding_ID.\n- `GET_LIVE_PRODUCTS` requires one active, non-expired bound device token.\n- Live products use only the newest `Live_Rates` batch and server-side `Sell_Rate` BUY quotes.\n- New `SUNAAR_ANDROID_QUOTE` events sign whole grams as quantity + quantityGrams with quantityUnit `GM`; client names/prices are ignored.\n- Legacy v9 quote lots are converted only from one explicit product-size label; actual Arihant attempt/order quantities remain raw grams.\n- Quote ACKs return quantity, quantityGrams, quantityUnit, quoted rate/time and mandatory serverTime.\n- Exact quote retries are acknowledged from the stored row before freshness/current-contract checks.\n- New quote events require fresh RFC3339 UTC timestamps; quotes older than 3 minutes fail closed.\n- Hidden technical columns Y/Z are Quantity_Unit/Binding_ID; `_Device_Bindings` column J is Binding_ID.\n- Google Sheets operations are non-atomic: keep production concurrency at 1.",
+        "height": 440,
+        "width": 520,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        650,
+        -300
+      ],
+      "id": "ce3dd696-b250-4d94-9b77-ecc209d2821e",
+      "name": "Security Setup Note"
+    }
+  ],
+  "connections": {
+    "Auth Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read Vendors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Vendors": {
+      "main": [
+        [
+          {
+            "node": "Read Device Bindings For Pairing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Device Bindings For Pairing": {
+      "main": [
+        [
+          {
+            "node": "Read Live Rates For Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Live Rates For Products": {
+      "main": [
+        [
+          {
+            "node": "Generate Pairing Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Pairing Token": {
+      "main": [
+        [
+          {
+            "node": "Handle Auth Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle Auth Request": {
+      "main": [
+        [
+          {
+            "node": "Auth Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Approved?": {
+      "main": [
+        [
+          {
+            "node": "Pair Device?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Auth Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pair Device?": {
+      "main": [
+        [
+          {
+            "node": "Upsert Device Binding",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Auth Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Device Binding": {
+      "main": [
+        [
+          {
+            "node": "Respond Auth Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order Event Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read Device Bindings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Device Bindings": {
+      "main": [
+        [
+          {
+            "node": "Read Vendors For Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Vendors For Event": {
+      "main": [
+        [
+          {
+            "node": "Read Vendor Attempts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Vendor Attempts": {
+      "main": [
+        [
+          {
+            "node": "Read Live Rates For Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Live Rates For Event": {
+      "main": [
+        [
+          {
+            "node": "Verify Signed Order Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Signed Order Event": {
+      "main": [
+        [
+          {
+            "node": "Event Accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event Accepted?": {
+      "main": [
+        [
+          {
+            "node": "Duplicate Event?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Event Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Duplicate Event?": {
+      "main": [
+        [
+          {
+            "node": "Respond Event Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert Vendor Attempt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Vendor Attempt": {
+      "main": [
+        [
+          {
+            "node": "Update Device Sequence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Device Sequence": {
+      "main": [
+        [
+          {
+            "node": "Respond Event Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveExecutionProgress": false,
+    "timezone": "Asia/Calcutta"
+  },
+  "versionId": "5e751839-2606-47af-a9b9-5eea05c8793f",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

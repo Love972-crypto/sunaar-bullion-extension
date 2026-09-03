@@ -1,0 +1,42 @@
+SUNAAR – BULLION v0.3.0 (Goldybike)
+===================================
+
+Chrome / Edge me lagane ka tarika:
+
+1. ZIP ko permanent folder me Extract karein.
+2. Chrome me chrome://extensions kholein
+   (Edge me edge://extensions).
+3. Developer mode ON karein.
+4. Load unpacked dabayein.
+5. Extracted v0.3.0 folder select karein jisme manifest.json hai.
+6. Sunaar – Bullion ko toolbar me Pin karein.
+
+Purana build laga ho to naya v0.3.0 folder select karke extension page par
+Reload dabayein. Collector publish hone se pehle extension reload na karein.
+
+Naya vendor flow:
+- Vendor ID aur Sunaar PIN bharne ki zarurat nahi hai.
+- Popup active vendors ki list automatically load karega.
+- Dropdown me apna vendor naam select karke Continue karein.
+- Device pehle Goldybike admin ki Device_Bindings approval list me hona chahiye.
+- Approval pending ho to popup dev_... device code dikhayega; ye admin ko bhejein.
+- Approval ke baad device selected vendor ke saath securely pair hoga.
+- Vendor badalne se pehle pending lifecycle events ka sync hona zaroori hai.
+- Duplicate vendor names, invalid expiry ya damaged saved pairing par app safe tarike se block hoga.
+
+Arihant BUY tracking:
+- BUY dabate hi ATTEMPTED event securely record hota hai.
+- Arihant error alert de to ERROR event same Attempt ID ke saath record hota hai.
+- Success alert aur matching Trades/Pending row milne par CONFIRMED event record hota hai.
+- Har row ka Event ID alag hota hai; ek BUY lifecycle ka Attempt ID same rehta hai.
+- Sheet me authoritative Vendor Name backend paired Vendor ID se add karega.
+
+Live use se pehle Goldybike admin ko matching n8n collector publish karna hai:
+
+- /webhook/sunaar-bullion-auth
+- /webhook/sunaar-bullion-events
+
+Privacy:
+- Arihant password, OTP aur payment details nahi padhe ya bheje jate.
+- Cookies, browser history aur broad website access nahi liya jata.
+- Sirf selected vendor identity aur bounded BUY-attempt details send hote hain.

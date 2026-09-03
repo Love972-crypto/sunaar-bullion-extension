@@ -1,0 +1,37 @@
+node_modules/
+dist/
+*.zip
+.DS_Store
+Thumbs.db
+
+# Local environment and credential material
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+.dev.vars*
+!.dev.vars.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+**/*credentials*
+**/*secret*
+**/*token*
+
+# Caches, logs, QA artifacts, and generated packages
+.vite/
+.cache/
+coverage/
+test-results/
+playwright-report/
+tmp/
+temp/
+outputs/
+*.log
+*.crx
+*.xpi

@@ -1,0 +1,25 @@
+{
+  "name": "sunaar-bullion-extension",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Sunaar – Bullion vendor attempt tracking extension for Arihant Spot.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/build-extension.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.2.8",
+    "@fontsource/playfair-display": "^5.2.8",
+    "lucide-react": "^1.28.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.0.5",
+    "esbuild": "^0.28.1",
+    "vite": "^8.2.0"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "Sunaar – Bullion",
+  "short_name": "Sunaar Bullion",
+  "version": "0.3.0",
+  "description": "Securely records selected vendors' Arihant BUY attempts for Goldybike.",
+  "action": {
+    "default_title": "Sunaar – Bullion",
+    "default_popup": "index.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_page": "options.html",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://n8n-a1nf.srv1541408.hstgr.cloud/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.arihantspot.in/www/BuySell.htm*",
+        "https://arihantspot.in/www/BuySell.htm*"
+      ],
+      "js": ["arihant-success-probe.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.arihantspot.in/www/BuySell.htm*",
+        "https://www.arihantspot.in/www/Trades.htm*",
+        "https://www.arihantspot.in/www/Orders.htm*",
+        "https://arihantspot.in/www/BuySell.htm*",
+        "https://arihantspot.in/www/Trades.htm*",
+        "https://arihantspot.in/www/Orders.htm*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.arihantspot.in/LiveRates.html*",
+        "https://arihantspot.in/LiveRates.html*"
+      ],
+      "js": ["navigation-ready.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
